@@ -223,3 +223,15 @@ def test_list_uses_a_constant_number_of_queries(gql, db, engine, app, ben, anna)
 def test_schema_file_is_current():
     path = Path(__file__).parent.parent / "docs" / "schema.graphql"
     assert path.read_text() == schema.as_str() + "\n"
+
+
+def test_private_data_only_about_oneself(gql, post, anna):
+    assert gql("{ me { email role } }")["me"] == {"email": "ben@example.com", "role": "member"}
+    for field in ("email", "role"):
+        assert field in post("{ users { %s } }" % field)["errors"][0]["message"]  # noqa: UP031
+
+
+def test_work_per_request_is_bounded(post):
+    aliases = " ".join(f"a{i}: tickets(limit: 100) {{ total }}" for i in range(50))
+    assert "aliases" in post(f"{{ {aliases} }}")["errors"][0]["message"].lower()
+    assert post("{ " + "me { name } " * 3000 + "}")["errors"]

@@ -7,8 +7,10 @@ from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse, Response
+from mcp.server.transport_security import TransportSecuritySettings
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.routing import Route
 
 from ticket.config import Settings
 from ticket.db.session import make_engine, make_session_factory
@@ -22,6 +24,7 @@ from ticket.domain import (
 )
 from ticket.graphql_api import build_router
 from ticket.i18n import N_, LocaleMiddleware, translate
+from ticket.mcp_server import build_mcp
 from ticket.services.mail import SmtpSender, run_loop
 from ticket.web.deps import LoginRequired, is_htmx, templates
 from ticket.web.routes import admin, auth, tickets, tokens
@@ -88,7 +91,8 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
         if start_mailer and settings.mail_enabled:
             loop = run_loop(app.state.session_factory, SmtpSender(settings), settings, stop)
             mailer = asyncio.create_task(loop)
-        yield
+        async with mcp.session_manager.run():
+            yield
         stop.set()
         if mailer is not None:
             await mailer
@@ -100,6 +104,14 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
     app.state.settings = settings
     app.state.session_factory = make_session_factory(engine, settings.mail_enabled)
     app.state.oauth = _oauth(settings)
+    mcp = build_mcp(app.state.session_factory, settings)
+    mcp_app = mcp.streamable_http_app(
+        streamable_http_path="/mcp",
+        stateless_http=True,
+        json_response=True,
+        # Bearer-only: a rebinding page cannot attach the token, so Host checks add nothing
+        transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+    )
     app.add_middleware(LocaleMiddleware)
     app.add_middleware(
         SessionMiddleware,
@@ -137,4 +149,7 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
     app.include_router(admin.router)
     app.include_router(tokens.router)
     app.include_router(build_router(), prefix="/graphql")
+    # A Route, not a Mount: a Mount would redirect /mcp to /mcp/. The sub-app's own lifespan is
+    # not run; its session manager runs in ours.
+    app.router.routes.append(Route("/mcp", mcp_app, include_in_schema=False))
     return app

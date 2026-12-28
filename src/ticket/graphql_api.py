@@ -10,6 +10,7 @@ import strawberry
 from fastapi import Depends
 from graphql import GraphQLError
 from sqlalchemy.orm import Session
+from strawberry.extensions import MaxAliasesLimiter, MaxTokensLimiter
 from strawberry.fastapi import GraphQLRouter
 from strawberry.types import ExecutionContext, Info
 
@@ -52,13 +53,23 @@ def _utc(value: datetime) -> datetime:
 class User:
     id: int
     name: str
-    email: str
-    role: Role
     active: bool
 
     @classmethod
     def of(cls, u: models.User) -> Self:
-        return cls(id=u.id, name=u.name, email=u.email, role=Role(u.role), active=u.active)
+        return cls(id=u.id, name=u.name, active=u.active)
+
+
+@strawberry.type(description="The token's owner. Nobody sees these details of other people.")
+class Me:
+    id: int
+    name: str
+    email: str
+    role: Role
+
+    @classmethod
+    def of(cls, u: models.User) -> Self:
+        return cls(id=u.id, name=u.name, email=u.email, role=Role(u.role))
 
 
 @strawberry.type
@@ -220,10 +231,10 @@ async def _run[T](info: Info, fn: Callable[[Session, models.User], T]) -> T:
 
 def _base_url(info: Info) -> str:
     url: str = info.context["request"].app.state.settings.base_url
-    return url.rstrip("/")
+    return url
 
 
-def _ticket_fields(info: Info, t: models.Ticket) -> dict[str, Any]:
+def ticket_fields(base_url: str, t: models.Ticket) -> dict[str, Any]:
     return {
         "id": t.id,
         "title": t.title,
@@ -236,14 +247,14 @@ def _ticket_fields(info: Info, t: models.Ticket) -> dict[str, Any]:
         "reporter": User.of(t.reporter),
         "created_at": _utc(t.created_at),
         "updated_at": _utc(t.updated_at),
-        "url": f"{_base_url(info)}/tickets/{t.id}",
+        "url": f"{base_url.rstrip('/')}/tickets/{t.id}",
     }
 
 
-def _detail(info: Info, s: Session, ticket_id: int) -> TicketDetail:
+def ticket_detail(base_url: str, s: Session, ticket_id: int) -> TicketDetail:
     t = tickets.get_ticket(s, ticket_id)
     return TicketDetail(
-        **_ticket_fields(info, t),
+        **ticket_fields(base_url, t),
         watchers=[User.of(u) for u in t.watchers],
         events=[TicketEvent.of(e) for e in tickets.timeline(s, ticket_id)],
         reminders=[Reminder.of(s, r) for r in reminders.list_reminders(s, ticket_id)],
@@ -253,12 +264,12 @@ def _detail(info: Info, s: Session, ticket_id: int) -> TicketDetail:
 @strawberry.type
 class Query:
     @strawberry.field
-    async def me(self, info: Info) -> User:
-        return await _run(info, lambda s, user: User.of(user))
+    async def me(self, info: Info) -> Me:
+        return await _run(info, lambda s, user: Me.of(user))
 
     @strawberry.field
     async def ticket(self, info: Info, id: int) -> TicketDetail:
-        return await _run(info, lambda s, user: _detail(info, s, id))
+        return await _run(info, lambda s, user: ticket_detail(_base_url(info), s, id))
 
     @strawberry.field(description="Most important first, then last updated. limit is at most 100.")
     async def tickets(
@@ -269,7 +280,9 @@ class Query:
                 raise ValidationFailed(f"limit must be 1 to {MAX_LIMIT}, offset 0 or more")
             flt = tickets.TicketFilter(**vars(filter)) if filter else tickets.TicketFilter()
             items, total = tickets.list_tickets(s, flt, limit, offset)
-            return TicketPage(items=[Ticket(**_ticket_fields(info, t)) for t in items], total=total)
+            return TicketPage(
+                items=[Ticket(**ticket_fields(_base_url(info), t)) for t in items], total=total
+            )
 
         return await _run(info, work)
 
@@ -294,14 +307,16 @@ class Mutation:
     async def create_ticket(self, info: Info, input: TicketCreateInput) -> TicketDetail:
         return await _run(
             info,
-            lambda s, user: _detail(info, s, tickets.create_ticket(s, user, _patch(input)).id),
+            lambda s, user: ticket_detail(
+                _base_url(info), s, tickets.create_ticket(s, user, _patch(input)).id
+            ),
         )
 
     @strawberry.mutation
     async def update_ticket(self, info: Info, id: int, input: TicketUpdateInput) -> TicketDetail:
         def work(s: Session, user: models.User) -> TicketDetail:
             tickets.update_ticket(s, user, id, _patch(input))
-            return _detail(info, s, id)
+            return ticket_detail(_base_url(info), s, id)
 
         return await _run(info, work)
 
@@ -315,7 +330,7 @@ class Mutation:
     async def add_watcher(self, info: Info, ticket_id: int, user_id: int) -> TicketDetail:
         def work(s: Session, user: models.User) -> TicketDetail:
             watchers.add_watcher(s, user, ticket_id, user_id)
-            return _detail(info, s, ticket_id)
+            return ticket_detail(_base_url(info), s, ticket_id)
 
         return await _run(info, work)
 
@@ -323,7 +338,7 @@ class Mutation:
     async def remove_watcher(self, info: Info, ticket_id: int, user_id: int) -> TicketDetail:
         def work(s: Session, user: models.User) -> TicketDetail:
             watchers.remove_watcher(s, user, ticket_id, user_id)
-            return _detail(info, s, ticket_id)
+            return ticket_detail(_base_url(info), s, ticket_id)
 
         return await _run(info, work)
 
@@ -381,7 +396,15 @@ class _Schema(strawberry.Schema):
         """Nothing: _run() has logged unexpected errors, the others are the caller's."""
 
 
-schema = _Schema(query=Query, mutation=Mutation)
+schema = _Schema(
+    query=Query,
+    mutation=Mutation,
+    # aliases would otherwise repeat a full page any number of times in one request
+    extensions=[
+        lambda: MaxAliasesLimiter(max_alias_count=15),
+        lambda: MaxTokensLimiter(max_token_count=2000),
+    ],
+)
 
 
 def _context(user_id: Annotated[int, Depends(api_user)]) -> dict[str, Any]:
