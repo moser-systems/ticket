@@ -38,7 +38,7 @@ def factory(engine: Engine) -> Any:
     with engine.begin() as conn:
         conn.execute(text("SET FOREIGN_KEY_CHECKS=0"))
         for table in Base.metadata.sorted_tables:
-            conn.execute(text(f"TRUNCATE TABLE `{table.name}`"))
+            conn.execute(text(f"DELETE FROM `{table.name}`"))
         conn.execute(text("SET FOREIGN_KEY_CHECKS=1"))
     return make_session_factory(engine, mail_enabled=True)
 
@@ -146,3 +146,16 @@ def ticket(db: Session, ben: User) -> Ticket:
     t = create_ticket(db, ben, {"title": "Printer offline"})
     db.commit()
     return t
+
+
+@pytest.fixture
+def web(client: TestClient, login: Callable[..., Any], ben: User) -> TestClient:
+    """Client signed in as Ben, a member."""
+    login(ben)
+    return client
+
+
+@pytest.fixture
+def admin_web(client: TestClient, login: Callable[..., Any], admin: User) -> TestClient:
+    login(admin)
+    return client

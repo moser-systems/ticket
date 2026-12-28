@@ -23,6 +23,7 @@ dependencies = [
     "strawberry-graphql[fastapi]",
     "mcp>=2.4",
     "tzdata",
+    "markdown-it-py[linkify]>=4.4.0",
 ]
 
 [project.scripts]

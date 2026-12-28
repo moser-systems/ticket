@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}#{{ ticket.id }} {{ ticket.title }}{% endblock %}
+{% block content %}
+<div class="ticket-grid">
+  {% include "partials/head.html" %}
+  {% include "partials/sidebar.html" %}
+  <section style="grid-area: history" aria-labelledby="history-title">
+    <h2 class="h3" id="history-title">{{ _("History") }}</h2>
+    {% include "partials/timeline.html" %}
+    {% include "partials/comment_form.html" %}
+  </section>
+</div>
+{% endblock %}

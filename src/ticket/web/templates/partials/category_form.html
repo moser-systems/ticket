@@ -1,0 +1,22 @@
+{% extends "partials/modal.html" %}
+{% block form_attrs %}hx-post="/admin/categories{% if category %}/{{ category.id }}{% endif %}" hx-swap="none"{% endblock %}
+{% block title %}{{ _("Edit category") if category else _("New category") }}{% endblock %}
+{% block body %}
+<div class="mb-3">
+  <label class="form-label required" for="category-name">{{ _("Name") }}</label>
+  <input class="form-control" id="category-name" name="name" maxlength="100" required autofocus value="{{ category.name if category }}">
+</div>
+<fieldset>
+  <legend class="form-label">{{ _("Color") }}</legend>
+  <div class="d-flex flex-wrap gap-2">
+    {% for c in Color %}
+    <label class="form-colorinput" title="{{ label(c) }}">
+      <input type="radio" name="color" value="{{ c }}" class="form-colorinput-input" aria-label="{{ label(c) }}"{% if c == color %} checked{% endif %}>
+      <span class="form-colorinput-color bg-{{ c }}"></span>
+    </label>
+    {% endfor %}
+  </div>
+  {% if not category %}<small class="form-hint">{{ _("A color that is rarely used so far is preselected.") }}</small>{% endif %}
+</fieldset>
+{% endblock %}
+{% block submit %}<button class="btn btn-primary" type="submit">{{ _("Save") }}</button>{% endblock %}

@@ -11,7 +11,7 @@ from ticket.__main__ import alembic_config, run_migrations
 from ticket.db.models import Base, Tag
 
 SERVER, _, _ = TEST_DATABASE_URL.rpartition("/")
-MIGR_URL = f"{SERVER}/ticket_migr_test"
+MIGR_URL = f"{SERVER}/ticket_migr_test"  # used by this file only
 
 
 @pytest.fixture

@@ -1,0 +1,17 @@
+{% from "partials/macros.html" import priority_badge, status_badge, category_dot, user_name %}
+<section class="card" id="ticket-head" style="grid-area: head"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="card-body">
+    <div class="d-flex align-items-start gap-2">
+      <h1 class="h2 mb-1 me-auto text-break"><span class="text-secondary fw-normal">#{{ ticket.id }}</span> {{ ticket.title }}</h1>
+      <button type="button" class="btn btn-sm flex-shrink-0" hx-get="/tickets/{{ ticket.id }}/edit" hx-target="#modal-dialog" hx-swap="outerHTML">
+        <i class="ti ti-pencil icon" aria-hidden="true"></i> {{ _("Edit") }}</button>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {{ priority_badge(ticket.priority) }} {{ status_badge(ticket.status) }}
+      {% if ticket.category %}{{ category_dot(ticket.category) }}{% endif %}
+      <span class="text-secondary">{{ _("Reported by %(name)s on %(time)s", name=user_name(ticket.reporter), time=ticket.created_at|localtime) }}</span>
+    </div>
+    {% if ticket.description %}<div class="markdown">{{ ticket.description|markdown }}</div>
+    {% else %}<p class="text-secondary mb-0">{{ _("No description") }}</p>{% endif %}
+  </div>
+</section>

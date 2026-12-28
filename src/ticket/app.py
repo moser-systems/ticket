@@ -19,8 +19,8 @@ from ticket.domain import (
     ValidationFailed,
 )
 from ticket.i18n import N_, LocaleMiddleware, translate
-from ticket.web.deps import LoginRequired, WebUser, is_htmx, templates
-from ticket.web.routes import auth
+from ticket.web.deps import LoginRequired, is_htmx, templates
+from ticket.web.routes import admin, auth, tickets
 
 STATUS_CODES: dict[type[DomainError], int] = {
     NotFound: 404,
@@ -118,9 +118,7 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
             request.session["next"] = request.url.path + query
         return RedirectResponse("/login", status_code=303)
 
-    @app.get("/")
-    def home(request: Request, user: WebUser) -> Response:
-        return templates.TemplateResponse(request, "home.html", {"user": user})
-
     app.include_router(auth.router)
+    app.include_router(tickets.router)
+    app.include_router(admin.router)
     return app

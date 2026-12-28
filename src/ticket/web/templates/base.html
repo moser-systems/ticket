@@ -35,6 +35,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/js/tabler.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script>
   <style>
+    .ticket-grid { display: grid; gap: 1rem; grid-template-areas: "head" "side" "history"; }
+    .ticket-grid > * { min-width: 0; }
+    @media (max-width: 767.98px) { .ticket-list-head { display: none; } }
+    @media (min-width: 768px) {
+      .ticket-grid { grid-template: "head side" auto "history side" 1fr / minmax(0, 1fr) 20rem; }
+    }
+    .markdown { overflow-wrap: anywhere; }
     .plain-text { white-space: pre-wrap; overflow-wrap: anywhere; }
     html:not([data-theme-choice="light"]) .ticket-theme-light,
     html:not([data-theme-choice="dark"]) .ticket-theme-dark,
@@ -54,6 +61,16 @@
         {% macro nav(href, icon, text, active) %}<li class="nav-item"><a class="nav-link text-nowrap{% if active %} active{% endif %}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}><i class="ti ti-{{ icon }} icon me-1" aria-hidden="true"></i>{{ text }}</a></li>{% endmacro %}
         <ul class="navbar-nav flex-row flex-wrap gap-1">
           {{ nav("/", "ticket", _("Tickets"), path == "/" or path.startswith("/tickets")) }}
+          {% if user.role == "admin" %}
+          <li class="nav-item dropdown">
+            <button type="button" class="nav-link dropdown-toggle{% if path.startswith('/admin') %} active{% endif %}" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-settings icon me-1" aria-hidden="true"></i>{{ _("Admin") }}</button>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" href="/admin/categories">{{ _("Categories") }}</a>
+              <a class="dropdown-item" href="/admin/tags">{{ _("Tags") }}</a>
+              <a class="dropdown-item" href="/admin/users">{{ _("Users") }}</a>
+            </div>
+          </li>
+          {% endif %}
         </ul>
       </nav>
       {% endif %}

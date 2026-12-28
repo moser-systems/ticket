@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Users") }}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-1">{{ _("Users") }}</h1>
+<p class="text-secondary">{{ _("People appear here after their first sign-in. The admin role is assigned in Microsoft Entra.") }}</p>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Email") }}</th><th>{{ _("Role") }}</th><th><span class="visually-hidden">{{ _("Actions") }}</span></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.name }}{% if not u.active %} <span class="badge bg-secondary-lt">{{ _("deactivated") }}</span>{% endif %}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ label(u.role) }}</td>
+          <td class="text-end">
+            {% if u.id == user.id %}
+            {% elif u.active %}
+            <button type="button" class="btn btn-sm" hx-get="/admin/users/{{ u.id }}/deactivate" hx-target="#modal-dialog" hx-swap="outerHTML" aria-label="{{ _('Deactivate %(name)s', name=u.name) }}">{{ _("Deactivate") }}</button>
+            {% else %}
+            <button type="button" class="btn btn-sm" hx-post="/admin/users/{{ u.id }}" hx-vals='{"active": true}' hx-swap="none" aria-label="{{ _('Activate %(name)s', name=u.name) }}">{{ _("Activate") }}</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

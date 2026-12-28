@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty, pager, priority_badge, status_badge, category_dot, user_name, enum_options, options %}
+{% block title %}{{ _("Tickets") }}{% endblock %}
+{% block content %}
+{% set mine = params.scope == "mine" %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="page-title me-auto">{{ _("Tickets") }}</h1>
+  <button type="button" class="btn btn-primary" hx-get="/tickets/new" hx-target="#modal-dialog" hx-swap="outerHTML">
+    <i class="ti ti-plus icon" aria-hidden="true"></i> {{ _("New ticket") }}</button>
+</div>
+<div class="card">
+  {# full page loads: filters live in the URL and work with back and bookmarks #}
+  <form class="card-header d-flex flex-wrap gap-2" action="/" method="get" onchange="this.requestSubmit()">
+    <div class="btn-group" role="group" aria-label="{{ _('Assignee') }}">
+      <input type="radio" class="btn-check" name="scope" value="" id="scope-all"{% if not mine %} checked{% endif %}>
+      <label class="btn" for="scope-all">{{ _("All") }}</label>
+      <input type="radio" class="btn-check" name="scope" value="mine" id="scope-mine"{% if mine %} checked{% endif %}>
+      <label class="btn" for="scope-mine">{{ _("Mine") }}</label>
+    </div>
+    <input type="search" class="form-control w-auto flex-fill" name="q" value="{{ params.q }}" placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}">
+    <select class="form-select w-auto" name="status" aria-label="{{ _('Status') }}">
+      <option value="">{{ _("Open") }}</option>
+      <option value="all"{% if params.status == "all" %} selected{% endif %}>{{ _("All statuses") }}</option>
+      {{ enum_options(Status, params.status) }}
+    </select>
+    <select class="form-select w-auto" name="priority" aria-label="{{ _('Priority') }}">
+      <option value="">{{ _("All priorities") }}</option>
+      {{ enum_options(Priority, params.priority) }}
+    </select>
+    <select class="form-select w-auto" name="category" aria-label="{{ _('Category') }}">
+      {{ options(categories, params.category|int(0), _("All categories")) }}
+    </select>
+    <select class="form-select w-auto" name="tag" aria-label="{{ _('Tag') }}">
+      <option value="">{{ _("All tags") }}</option>
+      {% for t in all_tags %}<option{% if t.name == params.tag %} selected{% endif %}>{{ t.name }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button class="btn">{{ _("Search") }}</button></noscript>
+  </form>
+  {% if tickets %}
+  {# phones show number and title, with everything else as one line below #}
+  <table class="table table-vcenter card-table">
+    <thead class="ticket-list-head"><tr><th>#</th><th>{{ _("Title") }}</th><th>{{ _("Priority") }}</th><th>{{ _("Status") }}</th><th>{{ _("Assignee") }}</th><th>{{ _("Updated") }}</th></tr></thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td class="text-secondary w-1">{{ t.id }}</td>
+        <td class="text-break">
+          <a class="text-reset fw-medium" href="/tickets/{{ t.id }}">{{ t.title }}</a>
+          <div class="d-flex d-md-none flex-wrap align-items-center gap-2 mt-1 small">
+            {{ priority_badge(t.priority) }} {{ status_badge(t.status) }}
+            {% if t.assignee %}<span class="text-secondary">{{ user_name(t.assignee) }}</span>{% endif %}
+          </div>
+          {% if t.category or t.tags %}
+          <div class="text-secondary small d-flex flex-wrap align-items-center gap-2 mt-1">
+            {% if t.category %}{{ category_dot(t.category) }}{% endif %}
+            {% for tag in t.tags %}<span class="tag">{{ tag.name }}</span>{% endfor %}
+          </div>
+          {% endif %}
+        </td>
+        <td class="d-none d-md-table-cell">{{ priority_badge(t.priority) }}</td>
+        <td class="d-none d-md-table-cell">{{ status_badge(t.status) }}</td>
+        <td class="d-none d-md-table-cell">{% if t.assignee %}{{ user_name(t.assignee) }}{% else %}<span class="text-secondary">–</span>{% endif %}</td>
+        <td class="d-none d-md-table-cell text-secondary text-nowrap">{{ t.updated_at|localtime }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ pager(page, "/", link_params) }}
+  {% else %}
+  {{ empty("ticket", _("No tickets found"), _("Create a ticket or change the filters.")) }}
+  {% endif %}
+</div>
+{% endblock %}

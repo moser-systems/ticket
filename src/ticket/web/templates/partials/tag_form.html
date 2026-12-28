@@ -1,0 +1,8 @@
+{% extends "partials/modal.html" %}
+{% block form_attrs %}hx-post="/admin/tags/{{ tag.id }}" hx-swap="none"{% endblock %}
+{% block title %}{{ _("Rename tag") }}{% endblock %}
+{% block body %}
+<label class="form-label required" for="tag-name">{{ _("Name") }}</label>
+<input class="form-control" id="tag-name" name="name" maxlength="100" required autofocus value="{{ tag.name }}">
+{% endblock %}
+{% block submit %}<button class="btn btn-primary" type="submit">{{ _("Save") }}</button>{% endblock %}

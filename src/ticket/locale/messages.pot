@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ticket VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:13+0100\n"
+"POT-Creation-Date: 2026-12-28 16:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,7 +25,48 @@ msgstr ""
 msgid "%(first)s–%(last)s of %(total)s"
 msgstr ""
 
+#, python-format
+msgid "%Y-%m-%d %H:%M"
+msgstr ""
+
+msgid "A color that is rarely used so far is preselected."
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Activate"
+msgstr ""
+
+#, python-format
+msgid "Activate %(name)s"
+msgstr ""
+
+msgid "Add tag"
+msgstr ""
+
+msgid "Add watcher"
+msgstr ""
+
 msgid "Admin"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All categories"
+msgstr ""
+
+msgid "All priorities"
+msgstr ""
+
+msgid "All statuses"
+msgstr ""
+
+msgid "All tags"
+msgstr ""
+
+msgid "Assignee"
 msgstr ""
 
 msgid "Automatic (browser)"
@@ -43,16 +84,92 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Categories"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
 msgid "Close"
 msgstr ""
 
 msgid "Closed"
 msgstr ""
 
+msgid "Color"
+msgstr ""
+
+msgid "Comment"
+msgstr ""
+
+msgid "Create a ticket or change the filters."
+msgstr ""
+
+msgid "Create ticket"
+msgstr ""
+
 msgid "Cyan"
 msgstr ""
 
 msgid "Dark"
+msgstr ""
+
+msgid "Deactivate"
+msgstr ""
+
+#, python-format
+msgid "Deactivate %(name)s"
+msgstr ""
+
+msgid "Deactivate user"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+#, python-format
+msgid "Delete %(name)s"
+msgstr ""
+
+msgid "Delete category"
+msgstr ""
+
+msgid "Delete tag"
+msgstr ""
+
+#, python-format
+msgid "Delete the category “%(name)s”?"
+msgstr ""
+
+#, python-format
+msgid "Delete the tag “%(name)s”? It is removed from %(n)s ticket."
+msgid_plural "Delete the tag “%(name)s”? It is removed from %(n)s tickets."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Description changed"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+#, python-format
+msgid "Edit %(name)s"
+msgstr ""
+
+msgid "Edit category"
+msgstr ""
+
+msgid "Edit ticket"
+msgstr ""
+
+msgid "Email"
 msgstr ""
 
 msgid "Error"
@@ -62,6 +179,9 @@ msgid "Green"
 msgstr ""
 
 msgid "High"
+msgstr ""
+
+msgid "History"
 msgstr ""
 
 msgid "In progress"
@@ -88,6 +208,9 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
+msgid "Markdown is supported."
+msgstr ""
+
 msgid "Medium"
 msgstr ""
 
@@ -97,13 +220,46 @@ msgstr ""
 msgid "Method Not Allowed"
 msgstr ""
 
+msgid "Mine"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
 msgid "New"
+msgstr ""
+
+msgid "New category"
+msgstr ""
+
+msgid "New ticket"
 msgstr ""
 
 msgid "Next page"
 msgstr ""
 
+msgid "No categories yet"
+msgstr ""
+
+msgid "No description"
+msgstr ""
+
+msgid "No tags yet"
+msgstr ""
+
+msgid "No tickets found"
+msgstr ""
+
+msgid "Nobody"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
 msgid "Not Found"
+msgstr ""
+
+msgid "Open"
 msgstr ""
 
 msgid "Orange"
@@ -112,13 +268,24 @@ msgstr ""
 msgid "Pages"
 msgstr ""
 
+msgid ""
+"People appear here after their first sign-in. The admin role is assigned "
+"in Microsoft Entra."
+msgstr ""
+
 msgid "Pink"
 msgstr ""
 
 msgid "Planned"
 msgstr ""
 
+msgid "Previous description"
+msgstr ""
+
 msgid "Previous page"
+msgstr ""
+
+msgid "Priority"
 msgstr ""
 
 msgid "Purple"
@@ -127,13 +294,73 @@ msgstr ""
 msgid "Red"
 msgstr ""
 
+msgid "Reminder deleted"
+msgstr ""
+
+msgid "Reminder sent to"
+msgstr ""
+
+msgid "Reminder set"
+msgstr ""
+
+#, python-format
+msgid "Remove tag %(name)s"
+msgstr ""
+
+#, python-format
+msgid "Remove watcher %(name)s"
+msgstr ""
+
+msgid "Rename tag"
+msgstr ""
+
+#, python-format
+msgid "Reported by %(name)s on %(time)s"
+msgstr ""
+
+msgid "Role"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Separate several tags with commas."
+msgstr ""
+
 msgid "Sign in"
+msgstr ""
+
+msgid "Sign-in, API tokens and emails stop at once. Tickets stay unchanged."
 msgstr ""
 
 msgid "Signed out"
 msgstr ""
 
+msgid "Status"
+msgstr ""
+
 msgid "System"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Tag added"
+msgstr ""
+
+msgid "Tag removed"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Tags are created while editing tickets."
 msgstr ""
 
 msgid "Teal"
@@ -142,13 +369,34 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
+msgid "Ticket created"
+msgstr ""
+
 msgid "Tickets"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Updated"
 msgstr ""
 
 msgid "Urgent"
 msgstr ""
 
+msgid "Users"
+msgstr ""
+
 msgid "Waiting for response"
+msgstr ""
+
+msgid "Watcher added"
+msgstr ""
+
+msgid "Watcher removed"
+msgstr ""
+
+msgid "Watchers"
 msgstr ""
 
 msgid "Yellow"
@@ -165,6 +413,9 @@ msgid "at most %(max)s characters allowed"
 msgstr ""
 
 msgid "category not found"
+msgstr ""
+
+msgid "deactivated"
 msgstr ""
 
 msgid "invalid date or time"

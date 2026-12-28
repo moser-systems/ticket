@@ -1,5 +1,6 @@
 import time
 from collections.abc import Iterator
+from datetime import datetime
 from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated, Any
@@ -7,10 +8,14 @@ from typing import Annotated, Any
 import jinja2
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.templating import Jinja2Templates
+from markdown_it import MarkdownIt
+from markupsafe import Markup
 from sqlalchemy.orm import Session
 
 from ticket import i18n
-from ticket.db.models import User
+from ticket.db.models import TicketEvent, User
+from ticket.domain import Color, Priority, Status
+from ticket.history import describe, local_time
 from ticket.services.auth import require_admin
 
 SESSION_SECONDS = 12 * 3600
@@ -34,6 +39,34 @@ templates.env.globals.update(
     LANG_COOKIE=i18n.COOKIE,
     app_version=version("ticket"),
 )
+templates.env.globals.update(Status=Status, Priority=Priority, Color=Color)
+
+# raw HTML stays text; unsafe link schemes are refused by markdown-it itself
+_markdown = (
+    MarkdownIt("commonmark", {"html": False, "linkify": True, "breaks": True})
+    .enable(["table", "strikethrough", "linkify"])
+    .disable("image")  # would load from foreign servers
+)
+
+
+def _tz(context: jinja2.runtime.Context) -> str:
+    tz: str = context["request"].app.state.settings.timezone
+    return tz
+
+
+@jinja2.pass_context
+def _localtime(context: jinja2.runtime.Context, value: datetime) -> str:
+    return local_time(value, _tz(context))
+
+
+@jinja2.pass_context
+def _describe(context: jinja2.runtime.Context, event: TicketEvent) -> str:
+    return describe(event, _tz(context))
+
+
+templates.env.filters.update(
+    markdown=lambda text: Markup(_markdown.render(text)), localtime=_localtime, describe=_describe
+)
 # htmx event (HX-Trigger response header) that closes the shared modal (script in base.html)
 CLOSE_MODAL = {"HX-Trigger": "closeModal"}
 
@@ -42,9 +75,14 @@ class LoginRequired(Exception):
     """Unauthenticated: redirect to /login (handler in app.py)."""
 
 
+def redirect(url: str) -> Response:
+    """Full-page navigation after a successful htmx request."""
+    return Response(headers={"HX-Redirect": url})
+
+
 def confirm(request: Request, **ctx: Any) -> Response:
-    """Confirm modal; ctx: title, message, action, icon, method, url, target (+status, swap,
-    select). The action button issues the real (mutating) request."""
+    """Confirm modal; ctx: title, message, action, icon, method, url (+vals). The action button
+    issues the real (mutating) request."""
     return templates.TemplateResponse(request, "partials/confirm.html", {"status": "danger"} | ctx)
 
 

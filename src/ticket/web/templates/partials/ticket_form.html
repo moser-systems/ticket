@@ -1,0 +1,45 @@
+{# New ticket, or title and description of an existing one #}
+{% extends "partials/modal.html" %}
+{% from "partials/macros.html" import enum_options, options %}
+{% set modal_size = "modal-lg" %}
+{% block form_attrs %}hx-post="/tickets{% if ticket %}/{{ ticket.id }}{% endif %}" hx-swap="none"{% endblock %}
+{% block title %}{{ _("Edit ticket") if ticket else _("New ticket") }}{% endblock %}
+{% block body %}
+<div class="mb-3">
+  <label class="form-label required" for="new-title">{{ _("Title") }}</label>
+  <input class="form-control" id="new-title" name="title" maxlength="200" required autofocus value="{{ ticket.title if ticket }}">
+</div>
+<div class="mb-3">
+  <label class="form-label" for="new-description">{{ _("Description") }}</label>
+  {# the line break after the tag is dropped by browsers; without it a leading one would be lost #}
+  <textarea class="form-control" id="new-description" name="description" rows="{{ 12 if ticket else 5 }}" maxlength="20000" aria-describedby="markdown-hint">
+{{ ticket.description if ticket }}</textarea>
+  <small class="form-hint" id="markdown-hint">{{ _("Markdown is supported.") }}</small>
+</div>
+{% if not ticket %}
+<div class="row g-3">
+  <div class="col-sm-6">
+    <label class="form-label" for="new-priority">{{ _("Priority") }}</label>
+    <select class="form-select" id="new-priority" name="priority">{{ enum_options(Priority, "medium") }}</select>
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="new-assignee">{{ _("Assignee") }}</label>
+    <select class="form-select" id="new-assignee" name="assignee_id">{{ options(users, empty_label=_("Nobody")) }}</select>
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="new-category">{{ _("Category") }}</label>
+    <select class="form-select" id="new-category" name="category_id">{{ options(categories, empty_label=_("None")) }}</select>
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="new-status">{{ _("Status") }}</label>
+    <select class="form-select" id="new-status" name="status">{{ enum_options(Status, "new") }}</select>
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="new-tags">{{ _("Tags") }}</label>
+    <input class="form-control" id="new-tags" name="tags" aria-describedby="tags-hint">
+    <small class="form-hint" id="tags-hint">{{ _("Separate several tags with commas.") }}</small>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block submit %}<button class="btn btn-primary" type="submit">{{ _("Save") if ticket else _("Create ticket") }}</button>{% endblock %}

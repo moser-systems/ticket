@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty, row_actions %}
+{% block title %}{{ _("Tags") }}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-3">{{ _("Tags") }}</h1>
+<div class="card">
+  {% if tags %}
+  <table class="table table-vcenter card-table">
+    {% for t in tags %}
+    <tr><td>{{ t.name }}</td><td class="text-end">{{ row_actions("/admin/tags/%s" % t.id, t.name) }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}{{ empty("tag", _("No tags yet"), _("Tags are created while editing tickets.")) }}{% endif %}
+</div>
+{% endblock %}

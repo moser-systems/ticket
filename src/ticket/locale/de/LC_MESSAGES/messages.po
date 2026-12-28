@@ -26,8 +26,49 @@ msgstr "%(field)s darf nicht leer sein"
 msgid "%(first)s–%(last)s of %(total)s"
 msgstr "%(first)s–%(last)s von %(total)s"
 
+#, python-format
+msgid "%Y-%m-%d %H:%M"
+msgstr "%d.%m.%Y %H:%M"
+
+msgid "A color that is rarely used so far is preselected."
+msgstr "Eine bisher selten verwendete Farbe ist vorausgewählt."
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Activate"
+msgstr "Aktivieren"
+
+#, python-format
+msgid "Activate %(name)s"
+msgstr "%(name)s aktivieren"
+
+msgid "Add tag"
+msgstr "Tag hinzufügen"
+
+msgid "Add watcher"
+msgstr "Beobachter hinzufügen"
+
 msgid "Admin"
 msgstr "Admin"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "All categories"
+msgstr "Alle Kategorien"
+
+msgid "All priorities"
+msgstr "Alle Prioritäten"
+
+msgid "All statuses"
+msgstr "Alle Status"
+
+msgid "All tags"
+msgstr "Alle Tags"
+
+msgid "Assignee"
+msgstr "Zugewiesen an"
 
 msgid "Automatic (browser)"
 msgstr "Automatisch (Browser)"
@@ -44,17 +85,93 @@ msgstr "Blau"
 msgid "Cancel"
 msgstr "Abbrechen"
 
+msgid "Categories"
+msgstr "Kategorien"
+
+msgid "Category"
+msgstr "Kategorie"
+
 msgid "Close"
 msgstr "Schliessen"
 
 msgid "Closed"
 msgstr "Geschlossen"
 
+msgid "Color"
+msgstr "Farbe"
+
+msgid "Comment"
+msgstr "Kommentar"
+
+msgid "Create a ticket or change the filters."
+msgstr "Erstellen Sie ein Ticket oder ändern Sie die Filter."
+
+msgid "Create ticket"
+msgstr "Ticket erstellen"
+
 msgid "Cyan"
 msgstr "Türkis"
 
 msgid "Dark"
 msgstr "Dunkel"
+
+msgid "Deactivate"
+msgstr "Deaktivieren"
+
+#, python-format
+msgid "Deactivate %(name)s"
+msgstr "%(name)s deaktivieren"
+
+msgid "Deactivate user"
+msgstr "Benutzer deaktivieren"
+
+msgid "Delete"
+msgstr "Löschen"
+
+#, python-format
+msgid "Delete %(name)s"
+msgstr "%(name)s löschen"
+
+msgid "Delete category"
+msgstr "Kategorie löschen"
+
+msgid "Delete tag"
+msgstr "Tag löschen"
+
+#, python-format
+msgid "Delete the category “%(name)s”?"
+msgstr "Kategorie «%(name)s» löschen?"
+
+#, python-format
+msgid "Delete the tag “%(name)s”? It is removed from %(n)s ticket."
+msgid_plural "Delete the tag “%(name)s”? It is removed from %(n)s tickets."
+msgstr[0] "Tag «%(name)s» löschen? Es wird von %(n)s Ticket entfernt."
+msgstr[1] "Tag «%(name)s» löschen? Es wird von %(n)s Tickets entfernt."
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Description changed"
+msgstr "Beschreibung geändert"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#, python-format
+msgid "Edit %(name)s"
+msgstr "%(name)s bearbeiten"
+
+msgid "Edit category"
+msgstr "Kategorie bearbeiten"
+
+msgid "Edit ticket"
+msgstr "Ticket bearbeiten"
+
+msgid "Email"
+msgstr "E-Mail"
 
 msgid "Error"
 msgstr "Fehler"
@@ -64,6 +181,9 @@ msgstr "Grün"
 
 msgid "High"
 msgstr "Hoch"
+
+msgid "History"
+msgstr "Verlauf"
 
 msgid "In progress"
 msgstr "In Arbeit"
@@ -89,6 +209,9 @@ msgstr "Niedrig"
 msgid "Main"
 msgstr "Hauptnavigation"
 
+msgid "Markdown is supported."
+msgstr "Markdown wird unterstützt."
+
 msgid "Medium"
 msgstr "Mittel"
 
@@ -98,14 +221,47 @@ msgstr "Mitglied"
 msgid "Method Not Allowed"
 msgstr "Methode nicht erlaubt"
 
+msgid "Mine"
+msgstr "Meine"
+
+msgid "Name"
+msgstr "Name"
+
 msgid "New"
 msgstr "Neu"
+
+msgid "New category"
+msgstr "Neue Kategorie"
+
+msgid "New ticket"
+msgstr "Neues Ticket"
 
 msgid "Next page"
 msgstr "Nächste Seite"
 
+msgid "No categories yet"
+msgstr "Noch keine Kategorien"
+
+msgid "No description"
+msgstr "Keine Beschreibung"
+
+msgid "No tags yet"
+msgstr "Noch keine Tags"
+
+msgid "No tickets found"
+msgstr "Keine Tickets gefunden"
+
+msgid "Nobody"
+msgstr "Niemand"
+
+msgid "None"
+msgstr "Keine"
+
 msgid "Not Found"
 msgstr "Nicht gefunden"
+
+msgid "Open"
+msgstr "Offen"
 
 msgid "Orange"
 msgstr "Orange"
@@ -113,14 +269,27 @@ msgstr "Orange"
 msgid "Pages"
 msgstr "Seiten"
 
+msgid ""
+"People appear here after their first sign-in. The admin role is assigned "
+"in Microsoft Entra."
+msgstr ""
+"Personen erscheinen hier nach der ersten Anmeldung. Die Admin-Rolle wird "
+"in Microsoft Entra vergeben."
+
 msgid "Pink"
 msgstr "Pink"
 
 msgid "Planned"
 msgstr "Geplant"
 
+msgid "Previous description"
+msgstr "Vorherige Beschreibung"
+
 msgid "Previous page"
 msgstr "Vorherige Seite"
+
+msgid "Priority"
+msgstr "Priorität"
 
 msgid "Purple"
 msgstr "Violett"
@@ -128,14 +297,76 @@ msgstr "Violett"
 msgid "Red"
 msgstr "Rot"
 
+msgid "Reminder deleted"
+msgstr "Erinnerung gelöscht"
+
+msgid "Reminder sent to"
+msgstr "Erinnerung gesendet an"
+
+msgid "Reminder set"
+msgstr "Erinnerung gesetzt"
+
+#, python-format
+msgid "Remove tag %(name)s"
+msgstr "Tag %(name)s entfernen"
+
+#, python-format
+msgid "Remove watcher %(name)s"
+msgstr "Beobachter %(name)s entfernen"
+
+msgid "Rename tag"
+msgstr "Tag umbenennen"
+
+#, python-format
+msgid "Reported by %(name)s on %(time)s"
+msgstr "Erfasst von %(name)s am %(time)s"
+
+msgid "Role"
+msgstr "Rolle"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Search"
+msgstr "Suchen"
+
+msgid "Send"
+msgstr "Senden"
+
+msgid "Separate several tags with commas."
+msgstr "Mehrere Tags mit Kommas trennen."
+
 msgid "Sign in"
 msgstr "Anmelden"
+
+msgid "Sign-in, API tokens and emails stop at once. Tickets stay unchanged."
+msgstr ""
+"Anmeldung, API-Tokens und E-Mails enden sofort. Tickets bleiben "
+"unverändert."
 
 msgid "Signed out"
 msgstr "Abgemeldet"
 
+msgid "Status"
+msgstr "Status"
+
 msgid "System"
 msgstr "System"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "Tag added"
+msgstr "Tag hinzugefügt"
+
+msgid "Tag removed"
+msgstr "Tag entfernt"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Tags are created while editing tickets."
+msgstr "Tags entstehen beim Bearbeiten von Tickets."
 
 msgid "Teal"
 msgstr "Petrol"
@@ -143,14 +374,35 @@ msgstr "Petrol"
 msgid "Theme"
 msgstr "Farbschema"
 
+msgid "Ticket created"
+msgstr "Ticket erstellt"
+
 msgid "Tickets"
 msgstr "Tickets"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Updated"
+msgstr "Aktualisiert"
 
 msgid "Urgent"
 msgstr "Dringend"
 
+msgid "Users"
+msgstr "Benutzer"
+
 msgid "Waiting for response"
 msgstr "Wartet auf Antwort"
+
+msgid "Watcher added"
+msgstr "Beobachter hinzugefügt"
+
+msgid "Watcher removed"
+msgstr "Beobachter entfernt"
+
+msgid "Watchers"
+msgstr "Beobachter"
 
 msgid "Yellow"
 msgstr "Gelb"
@@ -167,6 +419,9 @@ msgstr "höchstens %(max)s Zeichen erlaubt"
 
 msgid "category not found"
 msgstr "Kategorie nicht gefunden"
+
+msgid "deactivated"
+msgstr "deaktiviert"
 
 msgid "invalid date or time"
 msgstr "ungültiges Datum oder ungültige Zeit"

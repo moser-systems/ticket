@@ -1,0 +1,46 @@
+{% from "partials/macros.html" import enum_options, options, user_name %}
+{% set url = "/tickets/%s" % ticket.id %}
+{% macro field(name, text) %}
+<div class="mb-3">
+  <label class="form-label" for="field-{{ name }}">{{ text }}</label>
+  <select class="form-select" id="field-{{ name }}" name="{{ name }}" hx-post="{{ url }}" hx-trigger="change" hx-swap="none">
+    {{ caller() }}
+  </select>
+</div>
+{% endmacro %}
+<aside class="card align-self-start" id="sidebar" style="grid-area: side" aria-label="{{ _('Details') }}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="card-body">
+    {% call field("status", _("Status")) %}{{ enum_options(Status, ticket.status) }}{% endcall %}
+    {% call field("priority", _("Priority")) %}{{ enum_options(Priority, ticket.priority) }}{% endcall %}
+    {% call field("assignee_id", _("Assignee")) %}
+      <option value="">{{ _("Nobody") }}</option>
+      {% if ticket.assignee and not ticket.assignee.active %}<option value="{{ ticket.assignee_id }}" selected>{{ user_name(ticket.assignee) }}</option>{% endif %}
+      {{ options(users, ticket.assignee_id) }}
+    {% endcall %}
+    {% call field("category_id", _("Category")) %}{{ options(categories, ticket.category_id, _("None")) }}{% endcall %}
+
+    <h2 class="form-label">{{ _("Tags") }}</h2>
+    <div class="tags-list mb-2">
+      {% for t in ticket.tags %}
+      <span class="tag">{{ t.name }}<button type="button" class="btn-close" aria-label="{{ _('Remove tag %(name)s', name=t.name) }}"
+        hx-post="{{ url }}" hx-vals='{{ {"remove_tag": t.name}|tojson }}' hx-swap="none"></button></span>
+      {% endfor %}
+    </div>
+    <form class="input-group mb-3" hx-post="{{ url }}" hx-swap="none">
+      <input class="form-control" id="add-tag" name="add_tag" list="all-tags" maxlength="100" required autocomplete="off" placeholder="{{ _('Add tag') }}" aria-label="{{ _('Add tag') }}">
+      <button class="btn btn-icon" aria-label="{{ _('Add tag') }}"><i class="ti ti-plus icon" aria-hidden="true"></i></button>
+      <datalist id="all-tags">{% for t in all_tags %}<option value="{{ t.name }}"></option>{% endfor %}</datalist>
+    </form>
+
+    <h2 class="form-label">{{ _("Watchers") }}</h2>
+    <div class="tags-list mb-2">
+      {% for w in ticket.watchers %}
+      <span class="tag">{{ user_name(w) }}<button type="button" class="btn-close" aria-label="{{ _('Remove watcher %(name)s', name=w.name) }}"
+        hx-delete="{{ url }}/watchers/{{ w.id }}" hx-swap="none"></button></span>
+      {% endfor %}
+    </div>
+    <select class="form-select" id="add-watcher" name="user_id" hx-post="{{ url }}/watchers" hx-trigger="change" hx-swap="none" aria-label="{{ _('Add watcher') }}">
+      {{ options(users|reject("in", ticket.watchers), empty_label=_("Add watcher")) }}
+    </select>
+  </div>
+</aside>

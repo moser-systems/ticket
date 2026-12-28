@@ -37,3 +37,40 @@
 </div>
 {% endif %}
 {% endmacro %}
+
+{% macro priority_badge(priority) %}
+{%- set c = {"urgent": "red", "high": "orange", "medium": "blue", "low": "secondary"}[priority] -%}
+<span class="badge bg-{{ c }} text-{{ c }}-fg">{{ label(priority) }}</span>
+{%- endmacro %}
+
+{% macro status_badge(status) %}
+{%- set c = {"new": "azure", "in_progress": "yellow", "waiting_for_response": "purple", "planned": "cyan", "closed": "secondary"}[status] -%}
+<span class="badge bg-{{ c }}-lt">{{ label(status) }}</span>
+{%- endmacro %}
+
+{% macro category_dot(category) -%}
+<span class="text-nowrap"><span class="status-dot bg-{{ category.color }} me-1" aria-hidden="true"></span>{{ category.name }}</span>
+{%- endmacro %}
+
+{% macro user_name(user) -%}
+{{ user.name }}{% if not user.active %} ({{ _("deactivated") }}){% endif %}
+{%- endmacro %}
+
+{# <option>s of an enum or of objects with id and name; none adds an empty choice #}
+{% macro enum_options(values, selected) %}
+{% for v in values %}<option value="{{ v }}"{% if v == selected %} selected{% endif %}>{{ label(v) }}</option>
+{% endfor %}
+{% endmacro %}
+
+{% macro options(items, selected=None, empty_label=None) %}
+{% if empty_label is not none %}<option value="">{{ empty_label }}</option>
+{% endif %}
+{% for i in items %}<option value="{{ i.id }}"{% if i.id == selected %} selected{% endif %}>{{ i.name }}</option>
+{% endfor %}
+{% endmacro %}
+
+{# Edit and delete buttons that open the modals at url and url/delete #}
+{% macro row_actions(url, name) %}
+<button type="button" class="btn btn-icon btn-ghost-secondary" hx-get="{{ url }}" hx-target="#modal-dialog" hx-swap="outerHTML" aria-label="{{ _('Edit %(name)s', name=name) }}"><i class="ti ti-pencil icon" aria-hidden="true"></i></button>
+<button type="button" class="btn btn-icon btn-ghost-danger" hx-get="{{ url }}/delete" hx-target="#modal-dialog" hx-swap="outerHTML" aria-label="{{ _('Delete %(name)s', name=name) }}"><i class="ti ti-trash icon" aria-hidden="true"></i></button>
+{% endmacro %}

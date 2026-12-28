@@ -1,0 +1,7 @@
+{# Answer to every change on the ticket page: all parts are swapped out of band #}
+{% set oob = true %}
+{% include "partials/head.html" %}
+{% include "partials/sidebar.html" %}
+{% include "partials/timeline.html" %}
+{% if commented %}{% include "partials/comment_form.html" %}{% endif %}
+<div id="flash" aria-live="polite" hx-swap-oob="true"></div>

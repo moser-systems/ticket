@@ -1,0 +1,20 @@
+{% from "partials/macros.html" import user_name %}
+<div id="timeline" class="mb-3"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% for e in events %}
+  {% if e.kind == "comment" %}
+  <div class="card mb-2">
+    <div class="card-body py-2">
+      <div class="text-secondary small mb-1"><strong class="text-body">{{ user_name(e.actor) }}</strong> · {{ e.created_at|localtime }}</div>
+      <div class="plain-text">{{ e.new|urlize(rel="noopener") }}</div>
+    </div>
+  </div>
+  {% else %}
+  <div class="text-secondary small mb-2 ps-3 text-break">
+    {{ e.created_at|localtime }} · {% if e.actor %}{{ user_name(e.actor) }} · {% endif %}<span class="text-body">{{ e|describe }}</span>
+    {% if e.kind == "description" and e.old %}
+    <details><summary>{{ _("Previous description") }}</summary><div class="plain-text">{{ e.old }}</div></details>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>

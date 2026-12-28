@@ -1,0 +1,5 @@
+<form id="comment-form" hx-post="/tickets/{{ ticket.id }}/comments" hx-swap="none"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <label class="form-label" for="comment-body">{{ _("Comment") }}</label>
+  <textarea class="form-control mb-2" id="comment-body" name="body" rows="3" maxlength="20000" required></textarea>
+  <button class="btn btn-primary"><i class="ti ti-send icon" aria-hidden="true"></i> {{ _("Send") }}</button>
+</form>

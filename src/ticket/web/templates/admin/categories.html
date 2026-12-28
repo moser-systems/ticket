@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty, category_dot, row_actions %}
+{% block title %}{{ _("Categories") }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="page-title me-auto">{{ _("Categories") }}</h1>
+  <button type="button" class="btn btn-primary" hx-get="/admin/categories/new" hx-target="#modal-dialog" hx-swap="outerHTML">
+    <i class="ti ti-plus icon" aria-hidden="true"></i> {{ _("New category") }}</button>
+</div>
+<div class="card">
+  {% if categories %}
+  <table class="table table-vcenter card-table">
+    {% for c in categories %}
+    <tr><td>{{ category_dot(c) }}</td><td class="text-end">{{ row_actions("/admin/categories/%s" % c.id, c.name) }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}{{ empty("category", _("No categories yet")) }}{% endif %}
+</div>
+{% endblock %}
