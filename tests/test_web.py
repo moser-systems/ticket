@@ -25,17 +25,29 @@ from ticket.timeutil import utcnow
 
 
 def test_list_shows_ticket(web, ticket):
-    r = web.get("/")
+    r = web.get("/?scope=all")
     assert ticket.title in r.text and f'href="/tickets/{ticket.id}"' in r.text
 
 
+def test_list_opens_with_own_tickets(web, db, ben, anna):
+    create_ticket(db, ben, {"title": "t-mine"})
+    create_ticket(db, ben, {"title": "t-hers", "assignee_id": anna.id})
+    create_ticket(db, ben, {"title": "t-nobody", "assignee_id": None})
+    db.commit()
+    for url in ("/", "/?scope=&q=t", "/?scope=x"):
+        assert re.findall(r">(t-\w+)<", web.get(url).text) == ["t-mine"]
+    everything = web.get("/?scope=all").text
+    assert set(re.findall(r">(t-\w+)<", everything)) == {"t-mine", "t-hers", "t-nobody"}
+    assert re.search(r'value="all" id="scope-all" checked', everything)
+
+
 def test_empty_filters_mean_no_filter(web, ticket):
-    r = web.get("/?scope=&q=&status=&priority=&category=&tag=&page=")
+    r = web.get("/?scope=all&q=&status=&priority=&category=&tag=&page=")
     assert r.status_code == 200 and ticket.title in r.text
 
 
 def test_garbage_filters_are_ignored(web, ticket):
-    r = web.get("/?scope=x&status=x&priority=x&category=x&page=x")
+    r = web.get("/?scope=all&status=x&priority=x&category=x&page=x")
     assert r.status_code == 200 and ticket.title in r.text
 
 

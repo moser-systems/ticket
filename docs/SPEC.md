@@ -141,7 +141,7 @@ History                                             Category  [Hardware v]
   [ write a comment...            ] [Send]                    [+ Set reminder]
 ```
 
-- `/` opens on All, open tickets only, sorted by priority then last update. Filters live in the URL.
+- `/` opens on Mine (tickets assigned to the user), open tickets only, sorted by priority then last update. Filters live in the URL.
 - New ticket is a modal with the title first and every other field optional.
 - On the ticket page each sidebar field saves itself on change, so two people editing different fields do not overwrite each other. The timeline refreshes with it.
 - Other pages: tokens; admin categories, tags and users.

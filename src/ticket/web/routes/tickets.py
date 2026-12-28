@@ -56,7 +56,7 @@ def index(
     request: Request,
     db: Db,
     user: WebUser,
-    scope: str = "all",
+    scope: str = "",
     q: str = "",
     status: str = "open",
     priority: str = "",
@@ -72,7 +72,7 @@ def index(
         priority=Priority(priority) if priority in Priority else None,
         category_id=parse_id(category),
         tag=tag or None,
-        assignee_id=user.id if scope == "mine" else None,
+        assignee_id=None if scope == "all" else user.id,
     )
     pager = Page(parse_id(page) or 1, 0)
     tickets, total = svc.list_tickets(db, flt, PER_PAGE, pager.offset)
@@ -81,7 +81,7 @@ def index(
         pager = Page(pager.pages, total)
         tickets, _ = svc.list_tickets(db, flt, PER_PAGE, pager.offset)
     params = {
-        "scope": "mine" if scope == "mine" else "",
+        "scope": "all" if scope == "all" else "",
         "q": q,
         "status": status if status in statuses else "",
         "priority": flt.priority or "",

@@ -2,7 +2,6 @@
 {% from "partials/macros.html" import empty, pager, priority_badge, status_badge, category_dot, user_name, enum_options, options %}
 {% block title %}{{ _("Tickets") }}{% endblock %}
 {% block content %}
-{% set mine = params.scope == "mine" %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
   <h1 class="page-title me-auto">{{ _("Tickets") }}</h1>
   <button type="button" class="btn btn-primary" hx-get="/tickets/new" hx-target="#modal-dialog" hx-swap="outerHTML">
@@ -12,10 +11,10 @@
   {# full page loads: filters live in the URL and work with back and bookmarks #}
   <form class="card-header d-flex flex-wrap gap-2" action="/" method="get" onchange="this.requestSubmit()">
     <div class="btn-group" role="group" aria-label="{{ _('Assignee') }}">
-      <input type="radio" class="btn-check" name="scope" value="" id="scope-all"{% if not mine %} checked{% endif %}>
-      <label class="btn" for="scope-all">{{ _("All") }}</label>
-      <input type="radio" class="btn-check" name="scope" value="mine" id="scope-mine"{% if mine %} checked{% endif %}>
+      <input type="radio" class="btn-check" name="scope" value="" id="scope-mine"{% if not params.scope %} checked{% endif %}>
       <label class="btn" for="scope-mine">{{ _("Mine") }}</label>
+      <input type="radio" class="btn-check" name="scope" value="all" id="scope-all"{% if params.scope %} checked{% endif %}>
+      <label class="btn" for="scope-all">{{ _("All") }}</label>
     </div>
     <input type="search" class="form-control w-auto flex-fill" name="q" value="{{ params.q }}" placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}">
     <select class="form-select w-auto" name="status" aria-label="{{ _('Status') }}">
