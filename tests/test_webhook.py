@@ -97,6 +97,15 @@ def test_rolled_back_change_is_not_posted(hooked, send, ben):
     assert send() == []
 
 
+def test_address_and_token_stay_out_of_the_log(hooked, send, n8n, caplog, ben):
+    caplog.set_level("DEBUG")
+    create_ticket(hooked, hooked.merge(ben), {"title": "t"})
+    n8n.answer = lambda b: httpx.Response(500)
+    assert len(send()) == 1
+    assert "HTTP 500" in caplog.text
+    assert "webhook/ticket" not in caplog.text and "s3cret" not in caplog.text
+
+
 def test_no_authorization_without_token(settings, n8n):
     settings.webhook_url = "https://n8n.example.com/x"
     with make_client(settings, httpx.MockTransport(n8n)) as client:

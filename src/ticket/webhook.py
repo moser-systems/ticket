@@ -16,6 +16,8 @@ from ticket.config import Settings
 from ticket.db.models import TicketEvent, WebhookEvent
 
 log = logging.getLogger(__name__)
+# httpx logs every request with its full address, which can work like a password (n8n)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 TIMEOUT = 10
 RETRY_AFTER = timedelta(minutes=15)
