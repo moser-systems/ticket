@@ -11,6 +11,7 @@ an MCP server for AI agents. Everyone signs in with Microsoft Entra ID and sees 
 - Reminders by email to whoever is assigned when they are due
 - Watchers get an email about progress; quick successive changes arrive as one email
 - Full history of every ticket
+- Webhook for every ticket event, for example to n8n
 - English and German, light and dark mode
 - One container plus MariaDB; the database is migrated on startup
 
@@ -80,6 +81,8 @@ Environment variables, or a `.env` file in the working directory.
 | `SMTP_SECURITY` | `starttls` | `starttls`, `tls` (usually port 465) or `none` |
 | `SMTP_USER`, `SMTP_PASSWORD` | empty | Leave both empty for a server without login |
 | `SMTP_FROM` | required with `SMTP_HOST` | Sender address |
+| `WEBHOOK_URL` | empty | Receives every ticket event, see [Webhook](#webhook-n8n). Off while it is empty. |
+| `WEBHOOK_TOKEN` | empty | Sent to the webhook as `Authorization: Bearer <token>` |
 
 ### Microsoft Entra ID
 
@@ -148,6 +151,42 @@ claude mcp add --transport http ticket https://ticket.example.com/mcp \
 Agents can list, read, create and update tickets, comment, and manage watchers and reminders. They
 cannot administer categories, tags, users or tokens. Connectors on claude.ai need OAuth and are not
 supported.
+
+### Webhook (n8n)
+
+With `WEBHOOK_URL` set, the app posts every new line of a ticket's history to that address as JSON:
+
+```json
+{
+  "id": 1234,
+  "event": "status",
+  "actor": {"id": 2, "name": "Ben", "active": true},
+  "old": "new",
+  "new": "closed",
+  "created_at": "2027-01-31T08:00:00Z",
+  "ticket": {"id": 42, "title": "Printer offline", "status": "closed", "url": "https://..."}
+}
+```
+
+`event` is `created`, `comment`, `title`, `description`, `status`, `priority`, `category`, `assignee`,
+`tag_added`, `tag_removed`, `watcher_added`, `watcher_removed`, `reminder_set`, `reminder_deleted` or
+`reminder_sent` (`actor` is `null`). A comment has its text in `new`. `ticket` has the fields of
+`Ticket` in the GraphQL schema, in snake case, as they are when the event is sent.
+
+In n8n:
+
+1. Add a **Webhook** node with method `POST` and respond *Immediately*. Use its production URL and
+   activate the workflow.
+2. Set its authentication to *Header Auth* with name `Authorization` and value
+   `Bearer <WEBHOOK_TOKEN>`.
+3. Filter on `body.event`.
+
+Events arrive within about 30 seconds. Any answer other than 2xx is retried every 15 minutes; after 24
+hours the event is dropped and logged. Retried events can arrive out of order and, rarely, twice: `id`
+is unique and increases.
+
+If the workflow changes tickets through the API, that triggers the webhook again. Give it a token of
+its own account and ignore events of that `actor`.
 
 ## Development
 

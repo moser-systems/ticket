@@ -6,7 +6,7 @@ from typing import Any, TypedDict
 from sqlalchemy import ColumnElement, case, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from ticket.db.models import Category, Tag, Ticket, TicketEvent, User
+from ticket.db.models import Category, Tag, Ticket, TicketEvent, User, WebhookEvent
 from ticket.domain import (
     TITLE_MAX,
     EventKind,
@@ -129,6 +129,9 @@ def record_event(
     s.add(event)
     s.flush()
     queue_event(s, event)
+    if s.info["webhook_enabled"]:
+        s.add(WebhookEvent(event=event))
+        s.flush()
     return event
 
 

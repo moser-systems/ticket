@@ -37,3 +37,9 @@ def test_unknown_timezone_rejected():
 def test_short_session_secret_rejected():
     with pytest.raises(ValidationError, match="SESSION_SECRET"):
         make(session_secret="short")
+
+
+@pytest.mark.parametrize("url", ["n8n.example.com/webhook", "ftp://n8n.example.com", "https://"])
+def test_webhook_url_must_be_http(url):
+    with pytest.raises(ValidationError, match="WEBHOOK_URL"):
+        make(webhook_url=url)

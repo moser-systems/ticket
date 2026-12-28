@@ -1,5 +1,6 @@
 from functools import lru_cache
 from typing import Literal, Self
+from urllib.parse import urlsplit
 from zoneinfo import available_timezones
 
 from pydantic import model_validator
@@ -27,6 +28,8 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    webhook_url: str = ""
+    webhook_token: str = ""
 
     @property
     def mail_enabled(self) -> bool:
@@ -42,6 +45,10 @@ class Settings(BaseSettings):
             raise ValueError(f"TIMEZONE: unknown time zone {self.timezone!r}")
         if self.smtp_host and not self.smtp_from:
             raise ValueError("SMTP_FROM is required when SMTP_HOST is set")
+        if self.webhook_url:
+            url = urlsplit(self.webhook_url)
+            if url.scheme not in ("http", "https") or not url.hostname:
+                raise ValueError("WEBHOOK_URL must start with http:// or https://")
         return self
 
 

@@ -4,6 +4,7 @@ import asyncio
 import logging
 import smtplib
 import ssl
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 from email.utils import format_datetime, localtime, make_msgid
@@ -21,7 +22,6 @@ from ticket.history import describe, local_time
 from ticket.i18n import gettext as _
 from ticket.services.outbox import same_email
 from ticket.services.reminders import fire_next
-from ticket.timeutil import utcnow
 
 log = logging.getLogger(__name__)
 
@@ -209,16 +209,13 @@ def run_once(
         sent += result
 
 
-async def run_loop(
-    session_factory: sessionmaker[Session], sender: Sender, settings: Settings, stop: asyncio.Event
-) -> None:
+async def run_loop(work: Callable[[], object], stop: asyncio.Event) -> None:
+    """Runs work every INTERVAL seconds in a thread."""
     while not stop.is_set():
         try:
-            await anyio.to_thread.run_sync(
-                lambda: run_once(session_factory, sender, settings, utcnow())
-            )
+            await anyio.to_thread.run_sync(work)
         except Exception:
-            log.exception("email round failed")
+            log.exception("delivery round failed")
         try:
             await asyncio.wait_for(stop.wait(), timeout=INTERVAL)
         except TimeoutError:

@@ -7,6 +7,9 @@ def make_engine(url: str) -> Engine:
     return create_engine(url, pool_pre_ping=True, isolation_level="READ COMMITTED")
 
 
-def make_session_factory(engine: Engine, mail_enabled: bool) -> sessionmaker[Session]:
-    """Services read session.info["mail_enabled"] to decide whether to queue emails."""
-    return sessionmaker(engine, expire_on_commit=False, info={"mail_enabled": mail_enabled})
+def make_session_factory(
+    engine: Engine, mail_enabled: bool, webhook_enabled: bool = False
+) -> sessionmaker[Session]:
+    """Services read session.info to decide whether to queue emails and webhook events."""
+    info = {"mail_enabled": mail_enabled, "webhook_enabled": webhook_enabled}
+    return sessionmaker(engine, expire_on_commit=False, info=info)

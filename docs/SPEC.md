@@ -51,6 +51,7 @@ Timestamps are naive UTC in the database. Input and display use the `TIMEZONE` s
 | `ticket_events` | `ticket_id`, `actor_id`, `kind`, `old?`, `new?`, `created_at` |
 | `reminders` | `ticket_id`, `created_by`, `remind_at`, `note`, `fired_at?` |
 | `outbox` | `user_id`, `ticket_id`, `event_id?`, `reminder_id?`, `created_at`, `next_attempt_at`, `sent_at?`, `failed_at?`, `error?` |
+| `webhook_events` | `event_id`, `next_attempt_at` |
 
 - **Status:** `new` (default), `in_progress`, `waiting_for_response`, `planned`, `closed`. Any transition is allowed; closed tickets can be reopened.
 - **Priority:** `urgent`, `high`, `medium` (default), `low`. Shown everywhere as a colored Tabler badge: urgent red, high orange, medium blue, low gray. The label is always visible, so color is never the only signal; colors must be readable in light and dark theme.
@@ -106,6 +107,13 @@ Timestamps are naive UTC in the database. Input and display use the `TIMEZONE` s
 - A crash between send and commit can send one email twice. That is preferred over losing it.
 - Transport is `smtplib` with a timeout. If `SMTP_HOST` is empty, the loop does not run, updates are not queued, the UI hides the reminder form and the service refuses new reminders. Watchers and history still work.
 - Emails are plain text in the recipient's language: ticket number and title, what changed and by whom or the reminder note, current status and link.
+
+### Webhook
+
+- With `WEBHOOK_URL` set, every history event is posted there as JSON with the ticket's current fields and, if set, `WEBHOOK_TOKEN` as a bearer token. Filtering is left to the receiver.
+- Events are queued in `webhook_events` in the transaction of the change and deleted once accepted (2xx). A loop of its own sends them every 30 s, oldest first, with `FOR UPDATE SKIP LOCKED`.
+- An unreachable server ends the round; any other failure retries that event after 15 minutes without holding up the others. After 24 hours an event is dropped and logged.
+- An event can arrive twice, or late after a retry; its `id` is unique and increasing.
 
 ## Sign-in and security
 
@@ -169,7 +177,7 @@ src/ticket/
   db/          models.py session.py migrations/
   services/    auth.py tickets.py catalog.py watchers.py reminders.py mail.py
   web/         deps.py pagination.py routes/ templates/
-  graphql_api.py  mcp_server.py
+  graphql_api.py  mcp_server.py  webhook.py
   locale/      messages.pot  de/LC_MESSAGES/
 tests/  docs/SPEC.md  docs/schema.graphql  docker/keycloak/
 Dockerfile compose.yaml pyproject.toml babel.cfg renovate.json .env.example
@@ -194,7 +202,7 @@ Drop everything about DNS, providers, changesets, health checks, metrics and aud
 ## Operations
 
 - `ticket serve` always migrates first. A MariaDB `GET_LOCK` around the upgrade keeps two starting replicas from migrating together. If a migration fails, the app does not start. `ticket migrate` runs it alone.
-- Settings: `DATABASE_URL`, `SESSION_SECRET` (32+ characters), `BASE_URL`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `TIMEZONE`, `LOG_LEVEL`, `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_SECURITY` (`starttls` default, `tls`, `none`), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`.
+- Settings: `DATABASE_URL`, `SESSION_SECRET` (32+ characters), `BASE_URL`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `TIMEZONE`, `LOG_LEVEL`, `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_SECURITY` (`starttls` default, `tls`, `none`), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `WEBHOOK_URL`, `WEBHOOK_TOKEN`.
 - Compose for development: MariaDB, Keycloak with an admin and a member account, Mailpit for emails, and the app.
 - `ci.yml`: ruff, mypy, translation catalogs, GraphQL schema, pytest against MariaDB 12.3.
 - `docker.yml`: build on pull requests; push `ghcr.io/moser-systems/ticket` for amd64 and arm64 from `main` and `v*` tags, only after the checks pass.

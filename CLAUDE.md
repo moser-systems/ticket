@@ -30,6 +30,7 @@ uv run python -m ticket.graphql_api > docs/schema.graphql            # after Gra
 - Timestamps are naive UTC in the database (`timeutil.utcnow`). Convert only for display and input.
 - Raise `domain.Msg` errors with a fixed msgid plus values, so that the web can translate them.
 - Outgoing email goes through the `outbox` table (`services/outbox.py`), never directly to SMTP.
+- `tickets.record_event` also queues each event for the webhook (`webhook.py`).
 - The APIs show other people's names but not their email address or role (`User` versus `Me`).
 - `/graphql` and `/mcp` accept only `tkt_` bearer tokens, web routes only the session cookie. Mutating
   web routes need `require_htmx`, the CSRF guard.

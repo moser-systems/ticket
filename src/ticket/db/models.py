@@ -151,3 +151,15 @@ class OutboxEmail(Base):
     ticket: Mapped[Ticket] = relationship()
     event: Mapped[TicketEvent | None] = relationship()
     reminder: Mapped[Reminder | None] = relationship()
+
+
+class WebhookEvent(Base):
+    """A history event that the webhook has not accepted yet."""
+
+    __tablename__ = "webhook_events"
+    event_id: Mapped[int] = mapped_column(
+        ForeignKey("ticket_events.id", ondelete="CASCADE"), primary_key=True, autoincrement=False
+    )
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    event: Mapped[TicketEvent] = relationship()

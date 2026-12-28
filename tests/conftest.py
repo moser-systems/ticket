@@ -118,7 +118,7 @@ def settings() -> Settings:
 
 @pytest.fixture
 def app(factory: Any, settings: Settings) -> Any:
-    app = create_app(settings, start_mailer=False)
+    app = create_app(settings, start_loops=False)
     app.state.oauth = SimpleNamespace(oidc=_FakeOIDC())
     return app
 

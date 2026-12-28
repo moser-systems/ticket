@@ -26,9 +26,11 @@ from ticket.domain import (
 from ticket.graphql_api import build_router
 from ticket.i18n import N_, LocaleMiddleware, request_locale, translate, use_locale
 from ticket.mcp_server import build_mcp
-from ticket.services.mail import SmtpSender, run_loop
+from ticket.services.mail import SmtpSender, run_loop, run_once
+from ticket.timeutil import utcnow
 from ticket.web.deps import LoginRequired, is_htmx, templates
 from ticket.web.routes import admin, auth, tickets, tokens
+from ticket.webhook import make_client, send_due
 
 STATUS_CODES: dict[type[DomainError], int] = {
     NotFound: 404,
@@ -90,28 +92,35 @@ def _error_page(
     )
 
 
-def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
+def create_app(settings: Settings, start_loops: bool = True) -> FastAPI:
     engine = make_engine(settings.database_url)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         stop = asyncio.Event()
-        mailer = None
-        if start_mailer and settings.mail_enabled:
-            loop = run_loop(app.state.session_factory, SmtpSender(settings), settings, stop)
-            mailer = asyncio.create_task(loop)
+        factory = app.state.session_factory
+        loops = []
+        if start_loops and settings.mail_enabled:
+            sender = SmtpSender(settings)
+            loops.append(run_loop(lambda: run_once(factory, sender, settings, utcnow()), stop))
+        if start_loops and settings.webhook_url:
+            # a loop of its own, so that a slow webhook does not delay emails
+            client = make_client(settings)
+            loops.append(run_loop(lambda: send_due(factory, client, settings, utcnow()), stop))
+        tasks = [asyncio.create_task(loop) for loop in loops]
         async with mcp.session_manager.run():
             yield
         stop.set()
-        if mailer is not None:
-            await mailer
+        await asyncio.gather(*tasks)
         engine.dispose()
 
     app = FastAPI(
         title="Ticket", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
     )
     app.state.settings = settings
-    app.state.session_factory = make_session_factory(engine, settings.mail_enabled)
+    app.state.session_factory = make_session_factory(
+        engine, settings.mail_enabled, bool(settings.webhook_url)
+    )
     app.state.oauth = _oauth(settings)
     mcp = build_mcp(app.state.session_factory, settings)
     mcp_app = mcp.streamable_http_app(
