@@ -170,9 +170,10 @@ def _watch(s: Session, ticket: Ticket, actor: User, user: User) -> None:
 
 
 def create_ticket(s: Session, actor: User, data: TicketPatch) -> Ticket:
+    """The reporter is assigned unless data names someone else, or None for nobody."""
     if "title" not in data:
         raise ValidationFailed(Msg("a title or name must not be empty"))
-    assignee_id = data.get("assignee_id")
+    assignee_id = data.get("assignee_id", actor.id)
     assignee = None if assignee_id is None else get_active_user(s, assignee_id)
     ticket = Ticket(
         reporter=actor,

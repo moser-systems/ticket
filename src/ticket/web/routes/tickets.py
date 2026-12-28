@@ -95,7 +95,7 @@ def index(
 
 @router.get("/tickets/new")
 def new(request: Request, db: Db, user: WebUser) -> Response:
-    ctx = {"ticket": None} | _choices(db)
+    ctx = {"ticket": None, "user": user} | _choices(db)
     return templates.TemplateResponse(request, "partials/ticket_form.html", ctx)
 
 

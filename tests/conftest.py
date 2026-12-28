@@ -149,7 +149,7 @@ def login(client: TestClient, app: Any) -> Callable[..., Any]:
 
 @pytest.fixture
 def ticket(db: Session, ben: User) -> Ticket:
-    t = create_ticket(db, ben, {"title": "Printer offline"})
+    t = create_ticket(db, ben, {"title": "Printer offline", "assignee_id": None})
     db.commit()
     return t
 

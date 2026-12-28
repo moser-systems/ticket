@@ -149,7 +149,9 @@ input TicketCreateInput {
   status: Status! = new
   priority: Priority! = medium
   categoryId: Int = null
-  assigneeId: Int = null
+
+  """Default: you. null: nobody"""
+  assigneeId: Int
 
   """Missing tags are created"""
   tags: [String!]! = []

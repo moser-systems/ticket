@@ -186,7 +186,9 @@ class TicketCreateInput:
     status: Status = Status.new
     priority: Priority = Priority.medium
     category_id: int | None = None
-    assignee_id: int | None = None
+    assignee_id: int | None = strawberry.field(
+        default=strawberry.UNSET, description="Default: you. null: nobody"
+    )
     tags: list[str] = strawberry.field(default_factory=list, description="Missing tags are created")
 
 

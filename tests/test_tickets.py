@@ -37,6 +37,12 @@ def test_title_is_required_and_limited(db, ben, data):
         create_ticket(db, ben, data)
 
 
+def test_new_ticket_is_assigned_to_its_reporter(db, ben, anna):
+    assert create_ticket(db, ben, {"title": "t"}).assignee is ben
+    assert create_ticket(db, ben, {"title": "t", "assignee_id": None}).assignee is None
+    assert create_ticket(db, ben, {"title": "t", "assignee_id": anna.id}).assignee is anna
+
+
 def test_create_with_everything(db, ben, anna, admin):
     c = create_category(db, admin, "Hardware")
     t = create_ticket(

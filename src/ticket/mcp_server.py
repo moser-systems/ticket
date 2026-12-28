@@ -143,7 +143,10 @@ def build_mcp(session_factory: sessionmaker[Session], settings: Settings) -> MCP
         status: Status = Status.new,
         priority: Priority = Priority.medium,
         category_id: int | None = None,
-        assignee_id: int | None = None,
+        # a default that is not a user id, so that an omitted value differs from null
+        assignee_id: int | None = Field(
+            default_factory=lambda: strawberry.UNSET, description="default: you; null: nobody"
+        ),
         tags: TagNames = [],  # noqa: B006  (never mutated; the schema needs the default)
     ) -> Out:
         """Create a ticket. The assignee is emailed."""
@@ -154,9 +157,10 @@ def build_mcp(session_factory: sessionmaker[Session], settings: Settings) -> MCP
                 "status": status,
                 "priority": priority,
                 "category_id": category_id,
-                "assignee_id": assignee_id,
                 "tags": tags,
             }
+            if assignee_id is not strawberry.UNSET:
+                data["assignee_id"] = assignee_id
             return detail(s, tickets.create_ticket(s, user, data).id)
 
     @mcp.tool()

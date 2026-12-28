@@ -4,7 +4,9 @@ from datetime import datetime, timedelta
 import pytest
 from conftest import HX
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
+from ticket.db.models import Ticket
 from ticket.domain import Priority, Status
 from ticket.services.auth import list_users
 from ticket.services.catalog import create_category, get_or_create_tags, list_categories, list_tags
@@ -75,6 +77,14 @@ def test_priority_badge_has_color_and_label(web, db, ben):
     db.commit()
     web.post("/language", data={"locale": "de"}, headers=HX)
     assert re.search(r'class="badge bg-red[^"]*">\s*Dringend', web.get("/").text)
+
+
+def test_new_ticket_form_preselects_reporter(web, db, ben, anna):
+    form = web.get("/tickets/new", headers=HX).text
+    assert re.findall(r'value="(\d+)" selected', form) == [str(ben.id)]
+    r = web.post("/tickets", data={"title": "t", "assignee_id": ""}, headers=HX)
+    assert r.status_code < 400
+    assert db.scalars(select(Ticket)).one().assignee is None
 
 
 def test_create_ticket(web, db, admin):

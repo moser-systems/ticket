@@ -72,6 +72,14 @@ async def test_tool_list(connect):
         assert {t.name for t in (await c.list_tools()).tools} == TOOLS
 
 
+async def test_new_ticket_is_assigned_to_token_owner(connect):
+    async with connect() as c:
+        assert (await call(c, "create_ticket", title="t"))["assignee"]["name"] == "Ben"
+        assert (await call(c, "create_ticket", title="t", assignee_id=None))["assignee"] is None
+        [tool] = [t for t in (await c.list_tools()).tools if t.name == "create_ticket"]
+        assert tool.input_schema["required"] == ["title"]
+
+
 async def test_ticket_flow(connect, db, admin, anna, ben):
     category = create_category(db, admin, "Hardware")
     db.commit()

@@ -163,6 +163,12 @@ def test_catalog_and_users(gql, admin, ben):
     assert data["categories"] == [] == data["tags"]
 
 
+def test_new_ticket_is_assigned_to_token_owner(gql):
+    m = "mutation($i: TicketCreateInput!) { createTicket(input: $i) { assignee { name } } }"
+    assert gql(m, i={"title": "t"})["createTicket"]["assignee"] == {"name": "Ben"}
+    assert gql(m, i={"title": "t", "assigneeId": None})["createTicket"]["assignee"] is None
+
+
 def test_error_codes(code, ticket, admin):
     assert code(TICKET, id=99) == "NOT_FOUND"
     assert code('mutation { createCategory(name: "x") { id } }') == "FORBIDDEN"

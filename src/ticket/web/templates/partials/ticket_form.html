@@ -24,7 +24,7 @@
   </div>
   <div class="col-sm-6">
     <label class="form-label" for="new-assignee">{{ _("Assignee") }}</label>
-    <select class="form-select" id="new-assignee" name="assignee_id">{{ options(users, empty_label=_("Nobody")) }}</select>
+    <select class="form-select" id="new-assignee" name="assignee_id">{{ options(users, user.id, empty_label=_("Nobody")) }}</select>
   </div>
   <div class="col-sm-6">
     <label class="form-label" for="new-category">{{ _("Category") }}</label>
