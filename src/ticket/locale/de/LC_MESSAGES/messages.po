@@ -215,6 +215,10 @@ msgstr "Hoch"
 msgid "History"
 msgstr "Verlauf"
 
+#, python-format
+msgid "In %(days)s days"
+msgstr "In %(days)s Tagen"
+
 msgid "In progress"
 msgstr "In Arbeit"
 

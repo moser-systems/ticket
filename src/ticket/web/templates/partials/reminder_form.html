@@ -5,6 +5,12 @@
 <div class="mb-3">
   <label class="form-label required" for="remind-at">{{ _("Time") }}</label>
   <input type="datetime-local" class="form-control" id="remind-at" name="remind_at" required autofocus aria-describedby="remind-hint">
+  <div class="btn-list my-2">
+    {# keeps a time that was already entered #}
+    {% for days, date in quick_dates.items() %}
+    <button type="button" class="btn btn-sm" data-date="{{ date }}" onclick="const i = this.form.remind_at; i.value = this.dataset.date + (i.value.slice(10) || 'T08:00')">{{ _("In %(days)s days", days=days) }}</button>
+    {% endfor %}
+  </div>
   <small class="form-hint" id="remind-hint">{{ _("Time zone: %(tz)s", tz=request.app.state.settings.timezone) }}</small>
 </div>
 <div>

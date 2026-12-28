@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ticket VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:50+0100\n"
+"POT-Creation-Date: 2026-12-28 23:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -212,6 +212,10 @@ msgid "High"
 msgstr ""
 
 msgid "History"
+msgstr ""
+
+#, python-format
+msgid "In %(days)s days"
 msgstr ""
 
 msgid "In progress"

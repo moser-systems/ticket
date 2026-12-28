@@ -1,3 +1,4 @@
+from datetime import timedelta
 from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Depends, Form, Request, Response
@@ -10,7 +11,7 @@ from ticket.services import outbox, reminders, watchers
 from ticket.services import tickets as svc
 from ticket.services.auth import list_users
 from ticket.services.catalog import list_categories, list_tags
-from ticket.timeutil import local_to_utc
+from ticket.timeutil import local_to_utc, utc_to_local, utcnow
 from ticket.web.deps import CLOSE_MODAL, Db, WebUser, redirect, require_htmx, templates
 from ticket.web.pagination import PER_PAGE, Page
 
@@ -185,7 +186,11 @@ def remove_watcher(
 
 @router.get("/tickets/{ticket_id}/reminders/new")
 def new_reminder(request: Request, db: Db, user: WebUser, ticket_id: int) -> Response:
-    ctx = {"ticket": svc.get_ticket(db, ticket_id)}
+    today = utc_to_local(utcnow(), request.app.state.settings.timezone).date()
+    ctx = {
+        "ticket": svc.get_ticket(db, ticket_id),
+        "quick_dates": {days: today + timedelta(days=days) for days in (7, 14, 30, 60, 90)},
+    }
     return templates.TemplateResponse(request, "partials/reminder_form.html", ctx)
 
 

@@ -286,6 +286,19 @@ def test_set_and_delete_reminder(web, db, ticket):
     assert list_reminders(db, ticket.id) == []
 
 
+def test_reminder_form_offers_dates_from_local_today(web, ticket, monkeypatch):
+    # already the next day in Zurich
+    monkeypatch.setattr("ticket.web.routes.tickets.utcnow", lambda: datetime(2026, 12, 28, 23, 30))
+    form = web.get(f"/tickets/{ticket.id}/reminders/new").text
+    assert re.findall(r'data-date="([^"]+)"[^>]*>([^<]+)<', form) == [
+        ("2027-01-05", "In 7 days"),
+        ("2027-01-12", "In 14 days"),
+        ("2027-01-28", "In 30 days"),
+        ("2027-02-27", "In 60 days"),
+        ("2027-03-29", "In 90 days"),
+    ]
+
+
 def test_reminders_are_hidden_without_mail(web, app, ticket):
     assert "/reminders/new" in web.get(f"/tickets/{ticket.id}").text
     app.state.settings.smtp_host = ""
