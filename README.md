@@ -154,12 +154,9 @@ supported.
 Requires [uv](https://docs.astral.sh/uv/) and Docker or Podman.
 
 ```sh
-cp .env.example .env
-docker compose up -d mariadb keycloak mailpit
-uv run ticket serve
-
-uv run pytest
-uv run ruff check && uv run ruff format --check && uv run mypy src
+make dev     # start the dev server; creates .env if it is missing
+make check   # lint, type check and test
+make         # list all commands
 ```
 
 The tests empty their database, `ticket_test`, before each test. Never run two test runs against the
@@ -168,7 +165,7 @@ same database at once. The design is described in [`docs/SPEC.md`](docs/SPEC.md)
 After changing the GraphQL API, update the schema file:
 
 ```sh
-uv run python -m ticket.graphql_api > docs/schema.graphql
+make schema
 ```
 
 ### Translations
