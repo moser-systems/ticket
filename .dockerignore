@@ -1,0 +1,10 @@
+.git
+.venv
+**/__pycache__
+.superpowers
+.pytest_cache
+.mypy_cache
+.ruff_cache
+docs/superpowers
+.env
+*.env

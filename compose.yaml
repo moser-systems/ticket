@@ -1,0 +1,16 @@
+services:
+  mariadb:
+    image: docker.io/library/mariadb:12.3
+    environment:
+      MARIADB_ROOT_PASSWORD: test
+      MARIADB_DATABASE: ticket_test
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      # creates the dev database "ticket" on a fresh data dir (tests use ticket_test)
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

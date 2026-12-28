@@ -1,0 +1,63 @@
+[project]
+name = "ticket"
+version = "0.1.0"
+description = "Simple ticket system with web UI, GraphQL and MCP"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "jinja2",
+    "python-multipart",
+    "sqlalchemy>=2.1",
+    "alembic",
+    "pymysql",
+    "cryptography",
+    "authlib",
+    "joserfc",
+    "httpx",
+    "itsdangerous",
+    "pydantic-settings",
+    "strawberry-graphql[fastapi]",
+    "mcp>=2.4",
+    "tzdata",
+]
+
+[project.scripts]
+ticket = "ticket.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "httpx2",
+    "ruff",
+    "mypy",
+    "babel",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[[tool.mypy.overrides]]
+module = ["authlib.*"]
+ignore_missing_imports = true
