@@ -19,6 +19,10 @@ msgstr ""
 "Generated-By: Babel 2.19.0\n"
 
 #, python-format
+msgid "%(field)s must not be empty"
+msgstr "%(field)s darf nicht leer sein"
+
+#, python-format
 msgid "%(first)s–%(last)s of %(total)s"
 msgstr "%(first)s–%(last)s von %(total)s"
 
@@ -154,9 +158,15 @@ msgstr "Gelb"
 msgid "You are signed out"
 msgstr "Sie sind abgemeldet"
 
+msgid "a title or name must not be empty"
+msgstr "Titel oder Name darf nicht leer sein"
+
 #, python-format
 msgid "at most %(max)s characters allowed"
 msgstr "höchstens %(max)s Zeichen erlaubt"
+
+msgid "category not found"
+msgstr "Kategorie nicht gefunden"
 
 msgid "invalid date or time"
 msgstr "ungültiges Datum oder ungültige Zeit"
@@ -177,14 +187,40 @@ msgstr "Anmeldung fehlgeschlagen, bitte versuchen Sie es erneut"
 msgid "sign-in is not configured"
 msgstr "Die Anmeldung ist nicht konfiguriert"
 
+msgid "tag not found"
+msgstr "Tag nicht gefunden"
+
+msgid "the comment is empty"
+msgstr "der Kommentar ist leer"
+
 msgid "the time needs a UTC offset"
 msgstr "die Zeit braucht einen UTC-Offset"
+
+msgid "this category is still in use"
+msgstr "diese Kategorie wird noch verwendet"
+
+#, python-format
+msgid "this category is still used by %(n)s ticket(s)"
+msgstr "diese Kategorie wird noch von %(n)s Ticket(s) verwendet"
+
+msgid "this name is already in use"
+msgstr "dieser Name wird bereits verwendet"
 
 msgid "this person does not exist or is deactivated"
 msgstr "diese Person existiert nicht oder ist deaktiviert"
 
+msgid "ticket not found"
+msgstr "Ticket nicht gefunden"
+
+msgid "unknown color"
+msgstr "unbekannte Farbe"
+
 msgid "unknown language"
 msgstr "unbekannte Sprache"
+
+#, python-format
+msgid "unknown value: %(value)s"
+msgstr "unbekannter Wert: %(value)s"
 
 msgid "user not found"
 msgstr "Benutzer nicht gefunden"

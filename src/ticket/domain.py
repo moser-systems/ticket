@@ -96,6 +96,19 @@ class ConflictError(DomainError): ...
 class ValidationFailed(DomainError): ...
 
 
+def clean_line(value: str, limit: int) -> str:
+    """One-line text: whitespace runs, including line breaks, become single spaces."""
+    value = " ".join(value.split())
+    if not value:
+        raise ValidationFailed(Msg("a title or name must not be empty"))
+    return check_length(value, limit)
+
+
+def clean_text(value: str) -> str:
+    """Multi-line text; browsers submit CRLF line endings."""
+    return check_length(value.replace("\r\n", "\n").strip(), TEXT_MAX)
+
+
 def check_length(value: str, limit: int) -> str:
     if len(value) > limit:
         raise ValidationFailed(Msg("at most %(max)s characters allowed", max=limit))

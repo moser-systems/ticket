@@ -7,7 +7,8 @@ from ticket.domain import Msg, ValidationFailed
 
 
 def utcnow() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None)
+    # whole seconds, as DATETIME columns store them
+    return datetime.now(UTC).replace(tzinfo=None, microsecond=0)
 
 
 def aware_to_utc(value: datetime) -> datetime:

@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 
 from ticket.app import create_app
 from ticket.config import Settings
-from ticket.db.models import Base, User
+from ticket.db.models import Base, Ticket, User
 from ticket.db.session import make_engine, make_session_factory
 from ticket.domain import Role
+from ticket.services.tickets import create_ticket
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "mysql+pymysql://root:test@127.0.0.1:3308/ticket_test"
@@ -138,3 +139,10 @@ def login(client: TestClient, app: Any) -> Callable[..., Any]:
         return r
 
     return do
+
+
+@pytest.fixture
+def ticket(db: Session, ben: User) -> Ticket:
+    t = create_ticket(db, ben, {"title": "Printer offline"})
+    db.commit()
+    return t

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ticket VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:09+0100\n"
+"POT-Creation-Date: 2026-12-28 16:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(field)s must not be empty"
+msgstr ""
 
 #, python-format
 msgid "%(first)s–%(last)s of %(total)s"
@@ -153,8 +157,14 @@ msgstr ""
 msgid "You are signed out"
 msgstr ""
 
+msgid "a title or name must not be empty"
+msgstr ""
+
 #, python-format
 msgid "at most %(max)s characters allowed"
+msgstr ""
+
+msgid "category not found"
 msgstr ""
 
 msgid "invalid date or time"
@@ -176,13 +186,39 @@ msgstr ""
 msgid "sign-in is not configured"
 msgstr ""
 
+msgid "tag not found"
+msgstr ""
+
+msgid "the comment is empty"
+msgstr ""
+
 msgid "the time needs a UTC offset"
+msgstr ""
+
+msgid "this category is still in use"
+msgstr ""
+
+#, python-format
+msgid "this category is still used by %(n)s ticket(s)"
+msgstr ""
+
+msgid "this name is already in use"
 msgstr ""
 
 msgid "this person does not exist or is deactivated"
 msgstr ""
 
+msgid "ticket not found"
+msgstr ""
+
+msgid "unknown color"
+msgstr ""
+
 msgid "unknown language"
+msgstr ""
+
+#, python-format
+msgid "unknown value: %(value)s"
 msgstr ""
 
 msgid "user not found"
