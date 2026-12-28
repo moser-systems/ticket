@@ -144,6 +144,7 @@ History                                             Category  [Hardware v]
 - New ticket is a modal with the title first and every other field optional.
 - On the ticket page each sidebar field saves itself on change, so two people editing different fields do not overwrite each other. The timeline refreshes with it.
 - Other pages: tokens; admin categories, tags and users.
+- Light and dark mode on every page. The navbar switch offers light, dark and system (default, follows the OS), is remembered per browser and is applied before first paint, so nothing flashes.
 - The language switcher posts to the server, which sets the cookie and `users.locale`. The saved choice wins: login restores the cookie from the profile and stores the detected locale only when none is saved.
 
 **GraphQL** (`/graphql`)
