@@ -1,4 +1,5 @@
 import re
+from datetime import datetime, timedelta
 
 import pytest
 from conftest import HX
@@ -6,6 +7,9 @@ from conftest import HX
 from ticket.domain import Priority, Status
 from ticket.services.auth import list_users
 from ticket.services.catalog import create_category, get_or_create_tags, list_categories, list_tags
+from ticket.services.mail import PermanentFailure
+from ticket.services.outbox import failed_emails
+from ticket.services.reminders import list_reminders, set_reminder
 from ticket.services.tickets import (
     TicketFilter,
     add_comment,
@@ -14,6 +18,7 @@ from ticket.services.tickets import (
     timeline,
     update_ticket,
 )
+from ticket.timeutil import utcnow
 
 
 def test_list_shows_ticket(web, ticket):
@@ -261,3 +266,33 @@ def test_unused_tag_can_be_listed(admin_web, db):
     get_or_create_tags(db, ["lonely"])
     db.commit()
     assert "lonely" in admin_web.get("/admin/tags").text
+
+
+def test_set_and_delete_reminder(web, db, ticket):
+    assert 'type="datetime-local"' in web.get(f"/tickets/{ticket.id}/reminders/new").text
+    url = f"/tickets/{ticket.id}/reminders"
+    r = web.post(url, data={"remind_at": "2190-07-01T08:00", "note": "call"}, headers=HX)
+    [reminder] = list_reminders(db, ticket.id)
+    assert reminder.remind_at == datetime(2190, 7, 1, 6)
+    assert "2190-07-01 08:00" in r.text and "call" in r.text
+    web.delete(f"/reminders/{reminder.id}", headers=HX)
+    db.expire_all()
+    assert list_reminders(db, ticket.id) == []
+
+
+def test_reminders_are_hidden_without_mail(web, app, ticket):
+    assert "/reminders/new" in web.get(f"/tickets/{ticket.id}").text
+    app.state.settings.smtp_host = ""
+    assert "/reminders/new" not in web.get(f"/tickets/{ticket.id}").text
+
+
+def test_failed_reminder_notice_and_retry(web, db, run, sender, ben, ticket):
+    set_reminder(db, ben, ticket.id, utcnow() + timedelta(minutes=1))
+    sender.fail["ben@example.com"] = PermanentFailure("unknown user")
+    run(2)
+    assert "could not be sent" in web.get("/").text
+    [row] = failed_emails(db, ticket.id)
+    assert f"/emails/{row.id}/retry" in web.get(f"/tickets/{ticket.id}").text
+    r = web.post(f"/emails/{row.id}/retry", headers=HX)
+    assert r.status_code == 200 and "could not be sent" not in r.text
+    assert "could not be sent" not in web.get("/").text

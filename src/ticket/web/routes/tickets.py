@@ -6,10 +6,11 @@ from starlette.datastructures import FormData
 
 from ticket.db.models import User
 from ticket.domain import Msg, Priority, Status, ValidationFailed
+from ticket.services import outbox, reminders, watchers
 from ticket.services import tickets as svc
-from ticket.services import watchers
 from ticket.services.auth import list_users
 from ticket.services.catalog import list_categories, list_tags
+from ticket.timeutil import local_to_utc
 from ticket.web.deps import CLOSE_MODAL, Db, WebUser, redirect, require_htmx, templates
 from ticket.web.pagination import PER_PAGE, Page
 
@@ -111,6 +112,9 @@ def _context(db: Session, user: User, ticket_id: int) -> dict[str, Any]:
         "user": user,
         "ticket": svc.get_ticket(db, ticket_id),
         "events": svc.timeline(db, ticket_id),
+        # sent ones are in the history
+        "reminders": [r for r in reminders.list_reminders(db, ticket_id) if r.fired_at is None],
+        "failed_emails": outbox.failed_emails(db, ticket_id),
     } | _choices(db)
 
 
@@ -119,6 +123,7 @@ def _update(
 ) -> Response:
     """Fresh header, sidebar and history, swapped out of band."""
     ctx = _context(db, user, ticket_id) | {"commented": commented}
+    request.state.failed_reminders = reminders.failed_reminders(db, user)
     return templates.TemplateResponse(
         request, "partials/ticket_update.html", ctx, headers=CLOSE_MODAL
     )
@@ -173,5 +178,41 @@ def remove_watcher(
     request: Request, db: Db, user: WebUser, ticket_id: int, user_id: int
 ) -> Response:
     watchers.remove_watcher(db, user, ticket_id, user_id)
+    db.commit()
+    return _update(request, db, user, ticket_id)
+
+
+@router.get("/tickets/{ticket_id}/reminders/new")
+def new_reminder(request: Request, db: Db, user: WebUser, ticket_id: int) -> Response:
+    ctx = {"ticket": svc.get_ticket(db, ticket_id)}
+    return templates.TemplateResponse(request, "partials/reminder_form.html", ctx)
+
+
+@router.post("/tickets/{ticket_id}/reminders")
+def set_reminder(
+    request: Request,
+    db: Db,
+    user: WebUser,
+    ticket_id: int,
+    remind_at: Annotated[str, Form()] = "",
+    note: Annotated[str, Form()] = "",
+) -> Response:
+    utc = local_to_utc(remind_at, request.app.state.settings.timezone)
+    reminders.set_reminder(db, user, ticket_id, utc, note)
+    db.commit()
+    return _update(request, db, user, ticket_id)
+
+
+@router.delete("/reminders/{reminder_id}")
+def delete_reminder(request: Request, db: Db, user: WebUser, reminder_id: int) -> Response:
+    ticket_id = reminders.get_reminder(db, reminder_id).ticket_id
+    reminders.delete_reminder(db, user, reminder_id)
+    db.commit()
+    return _update(request, db, user, ticket_id)
+
+
+@router.post("/emails/{outbox_id}/retry")
+def retry_email(request: Request, db: Db, user: WebUser, outbox_id: int) -> Response:
+    ticket_id = outbox.retry_email(db, user, outbox_id).ticket_id
     db.commit()
     return _update(request, db, user, ticket_id)

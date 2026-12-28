@@ -1,0 +1,5 @@
+<div id="failed-notice"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% for r in request.state.failed_reminders %}
+  <div class="alert alert-warning" role="alert">{{ _("The reminder for this ticket could not be sent:") }} <a class="alert-link" href="/tickets/{{ r.ticket_id }}">#{{ r.ticket_id }} {{ r.ticket.title }}</a></div>
+  {% endfor %}
+</div>

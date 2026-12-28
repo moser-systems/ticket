@@ -1,0 +1,16 @@
+{% extends "partials/modal.html" %}
+{% block form_attrs %}hx-post="/tickets/{{ ticket.id }}/reminders" hx-swap="none"{% endblock %}
+{% block title %}{{ _("Set reminder") }}{% endblock %}
+{% block body %}
+<div class="mb-3">
+  <label class="form-label required" for="remind-at">{{ _("Time") }}</label>
+  <input type="datetime-local" class="form-control" id="remind-at" name="remind_at" required autofocus aria-describedby="remind-hint">
+  <small class="form-hint" id="remind-hint">{{ _("Time zone: %(tz)s", tz=request.app.state.settings.timezone) }}</small>
+</div>
+<div>
+  <label class="form-label" for="remind-note">{{ _("Note") }}</label>
+  <input class="form-control" id="remind-note" name="note" maxlength="500">
+</div>
+<p class="form-hint mt-3 mb-0">{{ _("The email goes to the person assigned at that time, otherwise to you.") }}</p>
+{% endblock %}
+{% block submit %}<button class="btn btn-primary" type="submit">{{ _("Set reminder") }}</button>{% endblock %}

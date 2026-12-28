@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ticket VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:18+0100\n"
+"POT-Creation-Date: 2026-12-28 16:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -134,6 +134,13 @@ msgstr ""
 msgid "Delete category"
 msgstr ""
 
+msgid "Delete reminder"
+msgstr ""
+
+#, python-format
+msgid "Delete reminder of %(time)s"
+msgstr ""
+
 msgid "Delete tag"
 msgstr ""
 
@@ -170,6 +177,10 @@ msgid "Edit ticket"
 msgstr ""
 
 msgid "Email"
+msgstr ""
+
+#, python-format
+msgid "Email to %(name)s failed"
 msgstr ""
 
 msgid "Error"
@@ -259,6 +270,9 @@ msgstr ""
 msgid "Not Found"
 msgstr ""
 
+msgid "Note"
+msgstr ""
+
 msgid "Open"
 msgstr ""
 
@@ -294,6 +308,9 @@ msgstr ""
 msgid "Red"
 msgstr ""
 
+msgid "Reminder"
+msgstr ""
+
 msgid "Reminder deleted"
 msgstr ""
 
@@ -301,6 +318,13 @@ msgid "Reminder sent to"
 msgstr ""
 
 msgid "Reminder set"
+msgstr ""
+
+#, python-format
+msgid "Reminder set by %(name)s"
+msgstr ""
+
+msgid "Reminders"
 msgstr ""
 
 #, python-format
@@ -318,6 +342,9 @@ msgstr ""
 msgid "Reported by %(name)s on %(time)s"
 msgstr ""
 
+msgid "Retry"
+msgstr ""
+
 msgid "Role"
 msgstr ""
 
@@ -331,6 +358,9 @@ msgid "Send"
 msgstr ""
 
 msgid "Separate several tags with commas."
+msgstr ""
+
+msgid "Set reminder"
 msgstr ""
 
 msgid "Sign in"
@@ -366,6 +396,12 @@ msgstr ""
 msgid "Teal"
 msgstr ""
 
+msgid "The email goes to the person assigned at that time, otherwise to you."
+msgstr ""
+
+msgid "The reminder for this ticket could not be sent:"
+msgstr ""
+
 msgid "Theme"
 msgstr ""
 
@@ -373,6 +409,13 @@ msgid "Ticket created"
 msgstr ""
 
 msgid "Tickets"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+#, python-format
+msgid "Time zone: %(tz)s"
 msgstr ""
 
 msgid "Title"
@@ -431,6 +474,12 @@ msgstr ""
 msgid "only admins may do this"
 msgstr ""
 
+msgid "reminder not found"
+msgstr ""
+
+msgid "reminders need email, which is not configured"
+msgstr ""
+
 msgid "sign-in failed, please try again"
 msgstr ""
 
@@ -443,6 +492,9 @@ msgstr ""
 msgid "the comment is empty"
 msgstr ""
 
+msgid "the reminder must be in the future"
+msgstr ""
+
 msgid "the time needs a UTC offset"
 msgstr ""
 
@@ -451,6 +503,9 @@ msgstr ""
 
 #, python-format
 msgid "this category is still used by %(n)s ticket(s)"
+msgstr ""
+
+msgid "this email no longer needs a retry"
 msgstr ""
 
 msgid "this name is already in use"

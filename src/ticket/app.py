@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 
@@ -19,6 +20,7 @@ from ticket.domain import (
     ValidationFailed,
 )
 from ticket.i18n import N_, LocaleMiddleware, translate
+from ticket.services.mail import SmtpSender, run_loop
 from ticket.web.deps import LoginRequired, is_htmx, templates
 from ticket.web.routes import admin, auth, tickets
 
@@ -79,7 +81,15 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        stop = asyncio.Event()
+        mailer = None
+        if start_mailer and settings.mail_enabled:
+            loop = run_loop(app.state.session_factory, SmtpSender(settings), settings, stop)
+            mailer = asyncio.create_task(loop)
         yield
+        stop.set()
+        if mailer is not None:
+            await mailer
         engine.dispose()
 
     app = FastAPI(

@@ -20,6 +20,7 @@ from ticket.domain import (
 )
 from ticket.services.auth import get_active_user
 from ticket.services.catalog import get_or_create_tags
+from ticket.services.outbox import queue_event
 from ticket.timeutil import utcnow
 
 
@@ -127,6 +128,7 @@ def record_event(
     event = TicketEvent(ticket=ticket, actor=actor, kind=kind, old=old, new=new)
     s.add(event)
     s.flush()
+    queue_event(s, event)
     return event
 
 

@@ -17,6 +17,7 @@ from ticket.db.models import TicketEvent, User
 from ticket.domain import Color, Priority, Status
 from ticket.history import describe, local_time
 from ticket.services.auth import require_admin
+from ticket.services.reminders import failed_reminders
 
 SESSION_SECONDS = 12 * 3600
 
@@ -104,6 +105,7 @@ def web_user(request: Request, db: Db) -> User:
     if user is None or not user.active:
         request.session.clear()
         raise LoginRequired
+    request.state.failed_reminders = failed_reminders(db, user)  # notice in base.html
     return user
 
 

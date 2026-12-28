@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from ticket.db.models import User
 from ticket.domain import EventKind
 from ticket.services.auth import get_active_user
+from ticket.services.outbox import drop_updates
 from ticket.services.tickets import lock_ticket, record_event
 
 
@@ -20,3 +21,4 @@ def remove_watcher(s: Session, actor: User, ticket_id: int, user_id: int) -> Non
     if user is not None:
         ticket.watchers.remove(user)
         record_event(s, ticket, actor, EventKind.watcher_removed, old=user.name)
+        drop_updates(s, ticket_id, user_id)

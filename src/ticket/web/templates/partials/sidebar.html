@@ -42,5 +42,25 @@
     <select class="form-select" id="add-watcher" name="user_id" hx-post="{{ url }}/watchers" hx-trigger="change" hx-swap="none" aria-label="{{ _('Add watcher') }}">
       {{ options(users|reject("in", ticket.watchers), empty_label=_("Add watcher")) }}
     </select>
+
+    {% if reminders or failed_emails or request.app.state.settings.mail_enabled %}
+    <h2 class="form-label mt-3">{{ _("Reminders") }}</h2>
+    {% for r in reminders %}
+    <div class="d-flex align-items-start gap-2 mb-2">
+      <div class="me-auto text-break">{{ r.remind_at|localtime }}{% if r.note %}<div class="text-secondary small">{{ r.note }}</div>{% endif %}</div>
+      <button type="button" class="btn-close" aria-label="{{ _('Delete reminder of %(time)s', time=r.remind_at|localtime) }}" hx-delete="/reminders/{{ r.id }}" hx-swap="none"></button>
+    </div>
+    {% endfor %}
+    {% for e in failed_emails %}
+    <div class="alert alert-warning p-2 mb-2">
+      <div class="text-break">{{ _("Email to %(name)s failed", name=user_name(e.user)) }}<div class="small">{{ e.error }}</div></div>
+      <button type="button" class="btn btn-sm mt-2" hx-post="/emails/{{ e.id }}/retry" hx-swap="none">{{ _("Retry") }}</button>
+      {% if e.reminder_id %}<button type="button" class="btn btn-sm mt-2" hx-delete="/reminders/{{ e.reminder_id }}" hx-swap="none">{{ _("Delete reminder") }}</button>{% endif %}
+    </div>
+    {% endfor %}
+    {% if request.app.state.settings.mail_enabled %}
+    <button type="button" class="btn w-100" hx-get="/tickets/{{ ticket.id }}/reminders/new" hx-target="#modal-dialog" hx-swap="outerHTML"><i class="ti ti-bell-plus icon" aria-hidden="true"></i> {{ _("Set reminder") }}</button>
+    {% endif %}
+    {% endif %}
   </div>
 </aside>

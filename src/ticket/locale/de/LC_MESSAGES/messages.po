@@ -135,6 +135,13 @@ msgstr "%(name)s löschen"
 msgid "Delete category"
 msgstr "Kategorie löschen"
 
+msgid "Delete reminder"
+msgstr "Erinnerung löschen"
+
+#, python-format
+msgid "Delete reminder of %(time)s"
+msgstr "Erinnerung vom %(time)s löschen"
+
 msgid "Delete tag"
 msgstr "Tag löschen"
 
@@ -172,6 +179,10 @@ msgstr "Ticket bearbeiten"
 
 msgid "Email"
 msgstr "E-Mail"
+
+#, python-format
+msgid "Email to %(name)s failed"
+msgstr "E-Mail an %(name)s fehlgeschlagen"
 
 msgid "Error"
 msgstr "Fehler"
@@ -260,6 +271,9 @@ msgstr "Keine"
 msgid "Not Found"
 msgstr "Nicht gefunden"
 
+msgid "Note"
+msgstr "Notiz"
+
 msgid "Open"
 msgstr "Offen"
 
@@ -297,6 +311,9 @@ msgstr "Violett"
 msgid "Red"
 msgstr "Rot"
 
+msgid "Reminder"
+msgstr "Erinnerung"
+
 msgid "Reminder deleted"
 msgstr "Erinnerung gelöscht"
 
@@ -305,6 +322,13 @@ msgstr "Erinnerung gesendet an"
 
 msgid "Reminder set"
 msgstr "Erinnerung gesetzt"
+
+#, python-format
+msgid "Reminder set by %(name)s"
+msgstr "Erinnerung gesetzt von %(name)s"
+
+msgid "Reminders"
+msgstr "Erinnerungen"
 
 #, python-format
 msgid "Remove tag %(name)s"
@@ -321,6 +345,9 @@ msgstr "Tag umbenennen"
 msgid "Reported by %(name)s on %(time)s"
 msgstr "Erfasst von %(name)s am %(time)s"
 
+msgid "Retry"
+msgstr "Erneut senden"
+
 msgid "Role"
 msgstr "Rolle"
 
@@ -335,6 +362,9 @@ msgstr "Senden"
 
 msgid "Separate several tags with commas."
 msgstr "Mehrere Tags mit Kommas trennen."
+
+msgid "Set reminder"
+msgstr "Erinnerung setzen"
 
 msgid "Sign in"
 msgstr "Anmelden"
@@ -371,6 +401,12 @@ msgstr "Tags entstehen beim Bearbeiten von Tickets."
 msgid "Teal"
 msgstr "Petrol"
 
+msgid "The email goes to the person assigned at that time, otherwise to you."
+msgstr "Die E-Mail geht an die Person, die dann zugewiesen ist, sonst an Sie."
+
+msgid "The reminder for this ticket could not be sent:"
+msgstr "Die Erinnerung zu diesem Ticket konnte nicht gesendet werden:"
+
 msgid "Theme"
 msgstr "Farbschema"
 
@@ -379,6 +415,13 @@ msgstr "Ticket erstellt"
 
 msgid "Tickets"
 msgstr "Tickets"
+
+msgid "Time"
+msgstr "Zeitpunkt"
+
+#, python-format
+msgid "Time zone: %(tz)s"
+msgstr "Zeitzone: %(tz)s"
 
 msgid "Title"
 msgstr "Titel"
@@ -436,6 +479,12 @@ msgstr "HX-Request-Header fehlt"
 msgid "only admins may do this"
 msgstr "nur Admins dürfen das"
 
+msgid "reminder not found"
+msgstr "Erinnerung nicht gefunden"
+
+msgid "reminders need email, which is not configured"
+msgstr "Erinnerungen brauchen E-Mail, und E-Mail ist nicht konfiguriert"
+
 msgid "sign-in failed, please try again"
 msgstr "Anmeldung fehlgeschlagen, bitte versuchen Sie es erneut"
 
@@ -448,6 +497,9 @@ msgstr "Tag nicht gefunden"
 msgid "the comment is empty"
 msgstr "der Kommentar ist leer"
 
+msgid "the reminder must be in the future"
+msgstr "die Erinnerung muss in der Zukunft liegen"
+
 msgid "the time needs a UTC offset"
 msgstr "die Zeit braucht einen UTC-Offset"
 
@@ -457,6 +509,9 @@ msgstr "diese Kategorie wird noch verwendet"
 #, python-format
 msgid "this category is still used by %(n)s ticket(s)"
 msgstr "diese Kategorie wird noch von %(n)s Ticket(s) verwendet"
+
+msgid "this email no longer needs a retry"
+msgstr "diese E-Mail muss nicht mehr erneut gesendet werden"
 
 msgid "this name is already in use"
 msgstr "dieser Name wird bereits verwendet"

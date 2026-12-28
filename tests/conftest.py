@@ -1,5 +1,7 @@
 import os
 from collections.abc import Callable, Iterator
+from datetime import timedelta
+from email.message import EmailMessage
 from types import SimpleNamespace
 from typing import Any
 
@@ -13,7 +15,9 @@ from ticket.config import Settings
 from ticket.db.models import Base, Ticket, User
 from ticket.db.session import make_engine, make_session_factory
 from ticket.domain import Role
+from ticket.services.mail import run_once
 from ticket.services.tickets import create_ticket
+from ticket.timeutil import utcnow
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "mysql+pymysql://root:test@127.0.0.1:3308/ticket_test"
@@ -159,3 +163,34 @@ def web(client: TestClient, login: Callable[..., Any], ben: User) -> TestClient:
 def admin_web(client: TestClient, login: Callable[..., Any], admin: User) -> TestClient:
     login(admin)
     return client
+
+
+class FakeSender:
+    def __init__(self) -> None:
+        self.sent: list[EmailMessage] = []
+        self.fail: dict[str, Exception] = {}
+        self.fail_all: Exception | None = None
+
+    def send(self, msg: EmailMessage) -> None:
+        if error := self.fail_all or self.fail.get(msg["To"]):
+            raise error
+        self.sent.append(msg)
+
+
+@pytest.fixture
+def sender() -> FakeSender:
+    return FakeSender()
+
+
+@pytest.fixture
+def run(factory: Any, sender: FakeSender, settings: Settings, db: Session) -> Callable[..., Any]:
+    """Commits, runs one delivery round `minutes` from now and returns the emails it sent."""
+
+    def do(minutes: float = 0) -> list[EmailMessage]:
+        db.commit()
+        before = len(sender.sent)
+        run_once(factory, sender, settings, utcnow() + timedelta(minutes=minutes))
+        db.expire_all()
+        return sender.sent[before:]
+
+    return do
