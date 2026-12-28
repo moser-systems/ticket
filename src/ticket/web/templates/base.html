@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="{{ html_lang() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}Ticket</title>
+  <script>
+    // Theme before first paint. localStorage "ticket-theme": light | dark | auto (default, follows the OS)
+    (() => {
+      const dark = matchMedia("(prefers-color-scheme: dark)");
+      const apply = () => {
+        let t = "auto";
+        try { t = localStorage.getItem("ticket-theme") || t; } catch {}
+        if (!["light", "dark"].includes(t)) t = "auto";
+        const root = document.documentElement;
+        root.dataset.bsTheme = t === "auto" ? (dark.matches ? "dark" : "light") : t;
+        root.dataset.themeChoice = t;
+        for (const b of document.querySelectorAll("[data-theme-opt]"))
+          b.setAttribute("aria-checked", b.dataset.themeOpt === t);
+      };
+      apply();
+      dark.addEventListener("change", apply);
+      document.addEventListener("DOMContentLoaded", apply);
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-theme-opt]");
+        if (!b) return;
+        try { localStorage.setItem("ticket-theme", b.dataset.themeOpt); } catch {}
+        apply();
+      });
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23066fd1' stroke-width='2'%3E%3Cpath d='M15 5v2m0 4v2m0 4v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.52.0/dist/tabler-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.6/dist/js/tabler.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script>
+  <style>
+    .plain-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+    html:not([data-theme-choice="light"]) .ticket-theme-light,
+    html:not([data-theme-choice="dark"]) .ticket-theme-dark,
+    html:not([data-theme-choice="auto"]) .ticket-theme-auto { display: none; }
+    [data-theme-opt][aria-checked="false"] .ti-check,
+    [aria-checked="false"] > .ti-check { visibility: hidden; }
+  </style>
+</head>
+<body class="layout-condensed">
+<div class="page">
+  <header class="navbar navbar-expand-md d-print-none">
+    <div class="container-xl flex-wrap row-gap-1">  {# wraps the user menu instead of overflowing (long labels/emails) #}
+      <a class="navbar-brand me-3 d-flex align-items-center gap-2" href="/"><i class="ti ti-ticket icon text-primary" aria-hidden="true"></i>Ticket</a>
+      {% if user %}
+      <nav aria-label="{{ _('Main') }}">
+        {% set path = request.url.path %}
+        {% macro nav(href, icon, text, active) %}<li class="nav-item"><a class="nav-link text-nowrap{% if active %} active{% endif %}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}><i class="ti ti-{{ icon }} icon me-1" aria-hidden="true"></i>{{ text }}</a></li>{% endmacro %}
+        <ul class="navbar-nav flex-row flex-wrap gap-1">
+          {{ nav("/", "ticket", _("Tickets"), path == "/" or path.startswith("/tickets")) }}
+        </ul>
+      </nav>
+      {% endif %}
+      <div class="ms-auto d-flex align-items-center gap-2">
+        {% set langs = languages() %}
+        {% set lang_pick = request.cookies.get(LANG_COOKIE) %}
+        {% set lang_pick = lang_pick if lang_pick in langs else "auto" %}
+        <div class="dropdown">
+          <button type="button" class="btn btn-sm btn-ghost-secondary" data-bs-toggle="dropdown" aria-expanded="false"
+                  aria-label="{{ _('Language') }}" title="{{ _('Language') }}">
+            <i class="ti ti-language icon" aria-hidden="true"></i>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end" role="menu" aria-label="{{ _('Language') }}">
+            {% for value, text in [("auto", _("Automatic (browser)"))] + langs.items()|list %}
+            <button type="button" class="dropdown-item" role="menuitemradio" aria-checked="{{ 'true' if value == lang_pick else 'false' }}"
+                    hx-post="/language" hx-vals='{"locale": "{{ value }}"}' hx-swap="none"{% if value != "auto" %} lang="{{ value|replace('_', '-') }}"{% endif %}>
+              {{ text }}<i class="ti ti-check ms-auto ps-3" aria-hidden="true"></i>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="dropdown">
+          <button type="button" class="btn btn-sm btn-ghost-secondary" data-bs-toggle="dropdown" aria-expanded="false"
+                  aria-label="{{ _('Theme') }}" title="{{ _('Theme') }}">
+            <i class="ti ti-sun icon ticket-theme-light" aria-hidden="true"></i>
+            <i class="ti ti-moon icon ticket-theme-dark" aria-hidden="true"></i>
+            <i class="ti ti-device-desktop icon ticket-theme-auto" aria-hidden="true"></i>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end" role="menu" aria-label="{{ _('Theme') }}">
+            {% for value, icon, text in [("light", "sun", _("Light")), ("dark", "moon", _("Dark")), ("auto", "device-desktop", _("System"))] %}
+            <button type="button" class="dropdown-item" role="menuitemradio" aria-checked="false" data-theme-opt="{{ value }}">
+              <i class="ti ti-{{ icon }} icon me-2" aria-hidden="true"></i>{{ text }}<i class="ti ti-check ms-auto ps-3" aria-hidden="true"></i>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        {% if user %}
+        {# a menu rather than inline email + logout: long translations and emails overflowed the navbar #}
+        <div class="dropdown">
+          <button type="button" class="btn btn-sm btn-ghost-secondary text-nowrap" data-bs-toggle="dropdown" aria-expanded="false"
+                  title="{{ user.name }}">
+            <i class="ti ti-user icon" aria-hidden="true"></i><span class="d-none d-xxl-inline ms-1">{{ user.name }}</span>
+            <span class="visually-hidden d-xxl-none">{{ user.name }}</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end">
+            <span class="dropdown-item-text text-secondary text-nowrap">{{ user.email }} ({{ label(user.role) }})</span>
+            <button type="button" class="dropdown-item" hx-post="/logout"><i class="ti ti-logout icon me-2" aria-hidden="true"></i>{{ _("Log out") }}</button>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <div class="page-wrapper">
+    <div class="page-body">
+      <main class="container-xl">
+        <div id="flash" aria-live="polite"></div>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <footer class="footer footer-transparent d-print-none">
+      <div class="container-xl text-secondary small d-flex flex-wrap gap-3">
+        <span>Ticket {{ app_version }}</span>
+      </div>
+    </footer>
+  </div>
+</div>
+<div class="modal modal-blur fade" id="modal" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true"
+     hx-headers:inherited='{"HX-Modal": "true"}'>
+  <div class="modal-dialog" id="modal-dialog"></div>
+</div>
+<script>
+  // Shared modal: htmx swaps content into #modal-dialog; open it once it has content, close it on
+  // the server's "HX-Trigger: closeModal" and reset it when hidden.
+  (() => {
+    const modal = document.getElementById("modal");
+    const bs = () => tabler.Modal.getOrCreateInstance(modal);
+    let opener = null;  // element to refocus when the modal closes
+    document.addEventListener("htmx:after:swap", () => {
+      if (!document.querySelector("#modal-dialog > *")) return;
+      if (!modal.classList.contains("show")) opener = document.activeElement;
+      bs().show();
+    });
+    document.addEventListener("closeModal", () => bs().hide());
+    modal.addEventListener("shown.bs.modal", () => modal.querySelector("[autofocus]")?.focus());
+    modal.addEventListener("hidden.bs.modal", () => {
+      bs().dispose();  // swaps replace the dialog element the instance holds
+      document.getElementById("modal-dialog").replaceWith(Object.assign(
+        document.createElement("div"), {className: "modal-dialog", id: "modal-dialog"}));
+      if (opener?.isConnected) opener.focus();
+      opener = null;
+    });
+  })();
+</script>
+</body>
+</html>

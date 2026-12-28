@@ -1,11 +1,15 @@
 import os
 from collections.abc import Callable, Iterator
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
+from ticket.app import create_app
+from ticket.config import Settings
 from ticket.db.models import Base, User
 from ticket.db.session import make_engine, make_session_factory
 from ticket.domain import Role
@@ -14,6 +18,7 @@ TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "mysql+pymysql://root:test@127.0.0.1:3308/ticket_test"
 )
 ZRH = "Europe/Zurich"
+HX = {"HX-Request": "true"}
 
 
 @pytest.fixture(scope="session")
@@ -81,3 +86,55 @@ def carl(make_user: Callable[..., User]) -> User:
 @pytest.fixture
 def admin(make_user: Callable[..., User]) -> User:
     return make_user("Ada", role=Role.admin)
+
+
+class _FakeOIDC:
+    """Stands in for the Authlib client: the callback returns fixed claims."""
+
+    def __init__(self) -> None:
+        self.claims: dict[str, Any] = {}
+
+    async def authorize_access_token(self, request: object) -> dict[str, object]:
+        return {"userinfo": self.claims}
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        database_url=TEST_DATABASE_URL,
+        session_secret="test-session-secret-0123456789abcdef",
+        smtp_host="mail.invalid",
+        smtp_from="ticket@example.com",
+    )
+
+
+@pytest.fixture
+def app(factory: Any, settings: Settings) -> Any:
+    app = create_app(settings, start_mailer=False)
+    app.state.oauth = SimpleNamespace(oidc=_FakeOIDC())
+    return app
+
+
+@pytest.fixture
+def client(app: Any) -> Iterator[TestClient]:
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def login(client: TestClient, app: Any) -> Callable[..., Any]:
+    """Runs the OIDC callback for a user and returns its response."""
+
+    def do(user: User, **claims: Any) -> Any:
+        app.state.oauth.oidc.claims = {
+            "oid": user.subject,
+            "email": user.email,
+            "name": user.name,
+            "roles": ["admin"] if user.role == Role.admin else [],
+        } | claims
+        r = client.get("/auth/callback", follow_redirects=False)
+        assert r.status_code == 303, r.text
+        return r
+
+    return do

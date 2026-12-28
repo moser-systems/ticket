@@ -1,0 +1,19 @@
+{# Layout for content of the shared #modal (base.html); children set modal_size / status and
+   fill the blocks. Requests from inside the modal carry HX-Modal, so errors land in #modal-flash. #}
+<div class="modal-dialog modal-dialog-centered {{ modal_size|default('') }}" id="modal-dialog" role="document">
+  <form class="modal-content" hx-sync="this:drop" {% block form_attrs %}{% endblock %}>
+    {% if status %}<div class="modal-status bg-{{ status }}"></div>{% endif %}
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">{% block title %}{% endblock %}</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}"></button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-flash" aria-live="polite"></div>
+      {% block body %}{% endblock %}
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn me-auto" data-bs-dismiss="modal"{% if status %} autofocus{% endif %}><i class="ti ti-x icon" aria-hidden="true"></i> {{ _("Cancel") }}</button>
+      {% block submit %}{% endblock %}
+    </div>
+  </form>
+</div>

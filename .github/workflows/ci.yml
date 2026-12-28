@@ -28,4 +28,13 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run mypy src
+      - name: translation catalogs up to date
+        env:
+          L: src/ticket/locale
+        run: |
+          uv run pybabel extract -F babel.cfg -k Msg --no-location --sort-output --project ticket -o $L/messages.pot src
+          git diff --exit-code -I '^"POT-Creation-Date' -- $L/messages.pot
+          uv run pybabel update --check --ignore-pot-creation-date -i $L/messages.pot -d $L
+          uv run pybabel compile -d $L
+          git diff --exit-code -- "$L/*.mo"
       - run: uv run pytest

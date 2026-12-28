@@ -18,7 +18,9 @@ def test_time_skipped_by_dst_moves_forward():
     assert utc_to_local(utc, ZRH).strftime("%H:%M") == "03:30"
 
 
-@pytest.mark.parametrize("value", ["", "tomorrow", "2027-13-01T00:00", "0001-01-01T00:00"])
+@pytest.mark.parametrize(
+    "value", ["", "tomorrow", "2027-13-01T00:00", "0001-01-01T00:00", "9999-12-31T22:59"]
+)
 def test_invalid_local_time_rejected(value):
     with pytest.raises(ValidationFailed):
         local_to_utc(value, ZRH)

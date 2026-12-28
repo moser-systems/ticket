@@ -57,7 +57,7 @@ Timestamps are naive UTC in the database. Input and display use the `TIMEZONE` s
 - **Category color:** admins pick one of Tabler's 12 named colors (blue, azure, indigo, purple, pink, red, orange, yellow, lime, green, teal, cyan) from labelled swatches, and can change it later. The form preselects a suggestion: the least-used color, trying the priority colors (red, orange, blue) last. Two categories may share a color. GraphQL applies the same suggestion when no color is given. Categories are shown as a colored dot plus name, so they are not mistaken for priority badges.
 - **Reporter:** the user who created the ticket (`created_by`). Fixed, and shown on the ticket.
 - The ticket number shown to users is the primary key (`#42`).
-- Description and comments are plain text, with links made clickable by Jinja's `urlize`. Comments are events of kind `comment` and are append-only.
+- The description is Markdown (CommonMark plus tables, strikethrough and automatic links), rendered with `markdown-it-py`. Raw HTML is shown as text, unsafe link schemes are refused, and images are not embedded because they would load from foreign servers. APIs, history and emails carry the Markdown source. Comments are plain text, with links made clickable by Jinja's `urlize`. Comments are events of kind `comment` and are append-only.
 - Tickets are closed, never deleted.
 
 ### Permissions

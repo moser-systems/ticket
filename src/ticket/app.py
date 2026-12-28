@@ -1,0 +1,126 @@
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager
+
+from authlib.integrations.starlette_client import OAuth
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import RedirectResponse, Response
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.sessions import SessionMiddleware
+
+from ticket.config import Settings
+from ticket.db.session import make_engine, make_session_factory
+from ticket.domain import (
+    ConflictError,
+    DomainError,
+    Msg,
+    NotFound,
+    PermissionDenied,
+    ValidationFailed,
+)
+from ticket.i18n import N_, LocaleMiddleware, translate
+from ticket.web.deps import LoginRequired, WebUser, is_htmx, templates
+from ticket.web.routes import auth
+
+STATUS_CODES: dict[type[DomainError], int] = {
+    NotFound: 404,
+    PermissionDenied: 403,
+    ConflictError: 409,
+    ValidationFailed: 422,
+}
+# messages of plain HTTP errors, translated when shown
+HTTP_ERRORS = (
+    N_("Not Found"),
+    N_("Method Not Allowed"),
+    N_("missing HX-Request header"),
+    N_("sign-in failed, please try again"),
+    N_("sign-in is not configured"),
+    N_("web pages accept session login only"),
+)
+
+
+def _oauth(settings: Settings) -> OAuth | None:
+    if not settings.oidc_issuer:
+        return None
+    oauth = OAuth()
+    oauth.register(
+        "oidc",
+        client_id=settings.oidc_client_id,
+        client_secret=settings.oidc_client_secret,
+        server_metadata_url=f"{settings.oidc_issuer.rstrip('/')}/.well-known/openid-configuration",
+        client_kwargs={"scope": "openid email profile"},
+    )
+    return oauth
+
+
+def _error_page(
+    request: Request, code: int, messages: Sequence[str], headers: Mapping[str, str] | None = None
+) -> Response:
+    ctx = {"level": "danger", "messages": [translate(m) for m in messages]}
+    if not is_htmx(request):
+        return templates.TemplateResponse(
+            request, "error.html", ctx, status_code=code, headers=headers
+        )
+    # htmx 4 swaps error responses too: send them to the flash area of the page, or of the open
+    # modal (requests from inside it carry HX-Modal, see base.html)
+    hx = {
+        "HX-Retarget": "#modal-flash" if request.headers.get("hx-modal") else "#flash",
+        "HX-Reswap": "innerHTML",
+        # the requesting element's hx-select would filter the message out
+        "HX-Reselect": ".flash-messages",
+    }
+    return templates.TemplateResponse(
+        request, "partials/flash.html", ctx, status_code=code, headers=hx | dict(headers or {})
+    )
+
+
+def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
+    engine = make_engine(settings.database_url)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        yield
+        engine.dispose()
+
+    app = FastAPI(
+        title="Ticket", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
+    )
+    app.state.settings = settings
+    app.state.session_factory = make_session_factory(engine, settings.mail_enabled)
+    app.state.oauth = _oauth(settings)
+    app.add_middleware(LocaleMiddleware)
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.session_secret,
+        same_site="lax",  # strict would drop the cookie on the redirect back from the IdP
+        https_only=settings.base_url.startswith("https"),
+    )
+
+    @app.exception_handler(DomainError)
+    async def domain_error(request: Request, exc: DomainError) -> Response:
+        return _error_page(request, STATUS_CODES[type(exc)], exc.errors)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException) -> Response:
+        return _error_page(request, exc.status_code, [str(exc.detail)], exc.headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exc: RequestValidationError) -> Response:
+        fields = ", ".join(str(e["loc"][-1]) for e in exc.errors())
+        return _error_page(request, 422, [Msg("invalid input: %(fields)s", fields=fields)])
+
+    @app.exception_handler(LoginRequired)
+    async def login_required(request: Request, exc: LoginRequired) -> Response:
+        if is_htmx(request):
+            return Response(status_code=401, headers={"HX-Redirect": "/login"})
+        if request.method == "GET":
+            query = f"?{request.url.query}" if request.url.query else ""
+            request.session["next"] = request.url.path + query
+        return RedirectResponse("/login", status_code=303)
+
+    @app.get("/")
+    def home(request: Request, user: WebUser) -> Response:
+        return templates.TemplateResponse(request, "home.html", {"user": user})
+
+    app.include_router(auth.router)
+    return app

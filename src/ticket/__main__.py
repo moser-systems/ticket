@@ -46,7 +46,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     run_migrations(settings.database_url)
     if args.command == "serve":
-        raise NotImplementedError
+        import uvicorn
+
+        from ticket.app import create_app
+
+        # shortcut: trusts X-Forwarded-* from any peer, assumes a trusted reverse proxy in front;
+        # restrict forwarded_allow_ips if the port is ever reachable directly.
+        uvicorn.run(
+            create_app(settings),
+            host="0.0.0.0",
+            port=8000,
+            proxy_headers=True,
+            forwarded_allow_ips="*",
+        )
     return 0
 
 

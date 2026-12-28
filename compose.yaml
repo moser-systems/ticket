@@ -14,3 +14,19 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  # DEV ONLY identity provider: users admin/admin (app role "admin") and member/member,
+  # console http://localhost:8182 (kcadmin/kcadmin)
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: kcadmin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: kcadmin
+      # the browser uses localhost:8182, the app container keycloak:8080
+      KC_HOSTNAME: http://localhost:8182
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8182:8080"

@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Self
 
 TITLE_MAX = 200
 NAME_MAX = 100
@@ -63,8 +64,24 @@ class EventKind(StrEnum):
     reminder_sent = "reminder_sent"
 
 
+class Msg(str):
+    """English message that remembers its catalog id and values, so the web UI can translate it."""
+
+    template: str
+    params: dict[str, object]
+
+    def __new__(cls, template: str, **params: object) -> Self:
+        self = super().__new__(cls, template % params if params else template)
+        self.template, self.params = template, params
+        return self
+
+
 class DomainError(Exception):
-    """Base of all errors a user can cause; the message is safe to show."""
+    """Base of all errors a user can cause; the messages are safe to show."""
+
+    def __init__(self, *errors: str) -> None:
+        super().__init__("; ".join(errors))
+        self.errors = list(errors)
 
 
 class NotFound(DomainError): ...
@@ -76,7 +93,10 @@ class PermissionDenied(DomainError): ...
 class ConflictError(DomainError): ...
 
 
-class ValidationFailed(DomainError):
-    def __init__(self, *errors: str) -> None:
-        super().__init__("; ".join(errors))
-        self.errors = list(errors)
+class ValidationFailed(DomainError): ...
+
+
+def check_length(value: str, limit: int) -> str:
+    if len(value) > limit:
+        raise ValidationFailed(Msg("at most %(max)s characters allowed", max=limit))
+    return value

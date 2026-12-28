@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty %}
+{% block title %}{{ _("Signed out") }}{% endblock %}
+{% block content %}
+{% call empty("logout", _("You are signed out")) %}<a class="btn btn-primary" href="/login">{{ _("Sign in") }}</a>{% endcall %}
+{% endblock %}

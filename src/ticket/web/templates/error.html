@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Error") }}{% endblock %}
+{% block content %}
+{% include "partials/flash.html" %}
+<a class="btn" href="/">{{ _("Back to the tickets") }}</a>
+{% endblock %}

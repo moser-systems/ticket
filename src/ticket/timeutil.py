@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
-from ticket.domain import ValidationFailed
+from ticket.domain import Msg, ValidationFailed
 
 
 def utcnow() -> datetime:
@@ -12,11 +12,11 @@ def utcnow() -> datetime:
 
 def aware_to_utc(value: datetime) -> datetime:
     if value.utcoffset() is None:
-        raise ValidationFailed("the time needs a UTC offset")
-    try:
-        return value.astimezone(UTC).replace(tzinfo=None)
-    except OverflowError as e:
-        raise ValidationFailed("invalid date or time") from e
+        raise ValidationFailed(Msg("the time needs a UTC offset"))
+    # keeps clear of datetime's limits, where converting to another zone overflows
+    if not 2000 <= value.year < 2200:
+        raise ValidationFailed(Msg("invalid date or time"))
+    return value.astimezone(UTC).replace(tzinfo=None)
 
 
 def local_to_utc(value: str, tz: str) -> datetime:
@@ -24,7 +24,7 @@ def local_to_utc(value: str, tz: str) -> datetime:
     try:
         parsed = datetime.fromisoformat(value)
     except ValueError as e:
-        raise ValidationFailed("invalid date or time") from e
+        raise ValidationFailed(Msg("invalid date or time")) from e
     return aware_to_utc(parsed.replace(tzinfo=ZoneInfo(tz)))
 
 

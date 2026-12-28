@@ -1,0 +1,5 @@
+<div class="flash-messages">{# HX-Reselect target for error responses (app.py) #}
+{% for m in messages %}
+<div class="alert alert-{{ level }}" role="alert">{{ m }}</div>
+{% endfor %}
+</div>

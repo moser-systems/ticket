@@ -1,0 +1,39 @@
+{# Macros run at call time, so _() follows the request locale (no translated module-level sets). #}
+{% macro empty(icon, title, subtitle="") %}
+<div class="empty">
+  <div class="empty-icon"><i class="ti ti-{{ icon }}" aria-hidden="true"></i></div>
+  <p class="empty-title">{{ title }}</p>
+  {% if subtitle %}<p class="empty-subtitle text-secondary">{{ subtitle }}</p>{% endif %}
+  {% if caller %}<div class="empty-action">{{ caller() }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{# Pager for a pagination.Page; `params` are kept in the links (e.g. the search) #}
+{% macro pager(p, path, params={}) %}
+{% if p.pages > 1 %}
+<div class="card-footer d-flex flex-wrap align-items-center gap-2">
+  <p class="m-0 text-secondary me-auto">{{ _("%(first)s–%(last)s of %(total)s", first=p.first, last=p.last, total=p.total) }}</p>
+  <nav aria-label="{{ _('Pages') }}">
+    <ul class="pagination m-0">
+      <li class="page-item{% if p.page == 1 %} disabled{% endif %}">
+        <a class="page-link" href="{{ path }}?{{ dict(params, page=p.page - 1)|urlencode }}"{% if p.page == 1 %} tabindex="-1" aria-disabled="true"{% endif %}>
+          <i class="ti ti-chevron-left icon" aria-hidden="true"></i><span class="visually-hidden">{{ _("Previous page") }}</span></a>
+      </li>
+      {% for n in range(1, p.pages + 1) %}
+      {% if n == 1 or n == p.pages or (n - p.page)|abs <= 2 %}
+      <li class="page-item{% if n == p.page %} active{% endif %}">
+        <a class="page-link" href="{{ path }}?{{ dict(params, page=n)|urlencode }}"{% if n == p.page %} aria-current="page"{% endif %}>{{ n }}</a>
+      </li>
+      {% elif (n - p.page)|abs == 3 %}
+      <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+      {% endfor %}
+      <li class="page-item{% if p.page == p.pages %} disabled{% endif %}">
+        <a class="page-link" href="{{ path }}?{{ dict(params, page=p.page + 1)|urlencode }}"{% if p.page == p.pages %} tabindex="-1" aria-disabled="true"{% endif %}>
+          <span class="visually-hidden">{{ _("Next page") }}</span><i class="ti ti-chevron-right icon" aria-hidden="true"></i></a>
+      </li>
+    </ul>
+  </nav>
+</div>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,11 @@
+{% extends "partials/modal.html" %}
+{% set modal_size = "modal-sm" %}
+{% block form_attrs %}hx-{{ method }}="{{ url }}" hx-target="{{ target }}"{% if swap %} hx-swap="{{ swap }}"{% endif %}{% if select %} hx-select="{{ select }}"{% endif %}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<div class="text-center">
+  <i class="ti ti-{{ 'alert-triangle' if status == 'danger' else 'info-circle' }} text-{{ status }} mb-2" style="font-size: 3rem" aria-hidden="true"></i>
+  <p class="mb-0">{{ message }}</p>
+</div>
+{% endblock %}
+{% block submit %}<button class="btn btn-{{ status }}" type="submit"><i class="ti ti-{{ icon }} icon" aria-hidden="true"></i> {{ action }}</button>{% endblock %}
