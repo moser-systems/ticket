@@ -22,6 +22,8 @@ from ticket.timeutil import utcnow
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "mysql+pymysql://root:test@127.0.0.1:3308/ticket_test"
 )
+# a test that blocks itself on a row lock should fail fast
+TEST_DATABASE_URL += "?init_command=SET innodb_lock_wait_timeout=5"
 ZRH = "Europe/Zurich"
 HX = {"HX-Request": "true"}
 

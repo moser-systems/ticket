@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty %}
+{% set own = owner.id == user.id %}
+{% block title %}{{ _("API tokens") }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-1">
+  <h1 class="page-title me-auto">{{ _("API tokens") if own else _("API tokens of %(name)s", name=owner.name) }}</h1>
+  {% if own %}<button type="button" class="btn btn-primary" hx-get="/tokens/new" hx-target="#modal-dialog" hx-swap="outerHTML">
+    <i class="ti ti-plus icon" aria-hidden="true"></i> {{ _("New token") }}</button>{% endif %}
+</div>
+<p class="text-secondary">{{ _("Tokens give scripts and AI agents access to GraphQL and MCP with your permissions.") if own }}</p>
+<div class="card">
+  {% if tokens %}
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Expires") }}</th><th>{{ _("Last used") }}</th><th><span class="visually-hidden">{{ _("Actions") }}</span></th></tr></thead>
+      <tbody>
+        {% for t in tokens %}
+        <tr>
+          <td class="text-break">{{ t.name }}</td>
+          <td class="text-nowrap">{{ t.expires_at|localtime }}{% if t.expires_at <= utcnow() %} <span class="badge bg-red-lt">{{ _("expired") }}</span>{% endif %}</td>
+          <td class="text-nowrap">{{ t.last_used_at|localtime if t.last_used_at else _("never") }}</td>
+          <td class="text-end"><button type="button" class="btn btn-sm" hx-get="/tokens/{{ t.id }}/revoke" hx-target="#modal-dialog" hx-swap="outerHTML" aria-label="{{ _('Revoke %(name)s', name=t.name) }}">{{ _("Revoke") }}</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}{{ empty("key", _("No tokens yet")) }}{% endif %}
+</div>
+{% endblock %}

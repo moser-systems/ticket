@@ -1,0 +1,216 @@
+type Category {
+  id: Int!
+  name: String!
+  color: Color!
+}
+
+enum Color {
+  purple
+  teal
+  pink
+  green
+  indigo
+  yellow
+  cyan
+  lime
+  azure
+  blue
+  orange
+  red
+}
+
+"""Date with time (isoformat)"""
+scalar DateTime
+
+enum EventKind {
+  created
+  comment
+  title
+  description
+  status
+  priority
+  category
+  assignee
+  tag_added
+  tag_removed
+  watcher_added
+  watcher_removed
+  reminder_set
+  reminder_deleted
+  reminder_sent
+}
+
+type Mutation {
+  createTicket(input: TicketCreateInput!): TicketDetail!
+  updateTicket(id: Int!, input: TicketUpdateInput!): TicketDetail!
+  addComment(ticketId: Int!, body: String!): TicketEvent!
+  addWatcher(ticketId: Int!, userId: Int!): TicketDetail!
+  removeWatcher(ticketId: Int!, userId: Int!): TicketDetail!
+
+  """
+  Emails whoever is assigned at that time, otherwise you. remindAt needs a UTC offset.
+  """
+  setReminder(ticketId: Int!, remindAt: DateTime!, note: String! = ""): Reminder!
+  deleteReminder(id: Int!): Boolean!
+
+  """Admins only. Without a color, a rarely used one is chosen."""
+  createCategory(name: String!, color: Color = null): Category!
+
+  """Admins only. Omitted values stay unchanged."""
+  updateCategory(id: Int!, name: String = null, color: Color = null): Category!
+
+  """Admins only. Refused while tickets use the category."""
+  deleteCategory(id: Int!): Boolean!
+
+  """Admins only."""
+  renameTag(id: Int!, name: String!): Tag!
+
+  """Admins only. Also removes the tag from its tickets."""
+  deleteTag(id: Int!): Boolean!
+}
+
+enum Priority {
+  urgent
+  high
+  medium
+  low
+}
+
+type Query {
+  me: User!
+  ticket(id: Int!): TicketDetail!
+
+  """Most important first, then last updated. limit is at most 100."""
+  tickets(filter: TicketFilterInput = null, limit: Int! = 50, offset: Int! = 0): TicketPage!
+
+  """People who can be assigned."""
+  users: [User!]!
+  categories: [Category!]!
+  tags: [Tag!]!
+}
+
+type Reminder {
+  id: Int!
+  remindAt: DateTime!
+  note: String!
+  createdBy: User!
+
+  """pending, sending, sent, failed or skipped"""
+  state: String!
+  error: String
+}
+
+enum Role {
+  member
+  admin
+}
+
+enum Status {
+  new
+  in_progress
+  waiting_for_response
+  planned
+  closed
+}
+
+type Tag {
+  id: Int!
+  name: String!
+}
+
+type Ticket {
+  id: Int!
+  title: String!
+
+  """Markdown"""
+  description: String!
+  status: Status!
+  priority: Priority!
+  category: Category
+  tags: [String!]!
+  assignee: User
+  reporter: User!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  url: String!
+}
+
+input TicketCreateInput {
+  title: String!
+  description: String! = ""
+  status: Status! = new
+  priority: Priority! = medium
+  categoryId: Int = null
+  assigneeId: Int = null
+
+  """Missing tags are created"""
+  tags: [String!]! = []
+}
+
+type TicketDetail {
+  id: Int!
+  title: String!
+
+  """Markdown"""
+  description: String!
+  status: Status!
+  priority: Priority!
+  category: Category
+  tags: [String!]!
+  assignee: User
+  reporter: User!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  url: String!
+  watchers: [User!]!
+  events: [TicketEvent!]!
+  reminders: [Reminder!]!
+}
+
+"""One line of a ticket's history; comments have their text in `new`."""
+type TicketEvent {
+  id: Int!
+  kind: EventKind!
+  actor: User
+  old: String
+  new: String
+  createdAt: DateTime!
+}
+
+input TicketFilterInput {
+  """Text in title or description, or a ticket number"""
+  query: String! = ""
+
+  """Default: all except closed"""
+  statuses: [Status!] = null
+  priority: Priority = null
+  categoryId: Int = null
+  tag: String = null
+  assigneeId: Int = null
+}
+
+type TicketPage {
+  items: [Ticket!]!
+  total: Int!
+}
+
+"""Omitted fields stay unchanged; null clears categoryId and assigneeId."""
+input TicketUpdateInput {
+  title: String
+  description: String
+  status: Status
+  priority: Priority
+  categoryId: Int
+  assigneeId: Int
+
+  """Replaces all tags; missing ones are created"""
+  tags: [String!]
+}
+
+type User {
+  id: Int!
+  name: String!
+  email: String!
+  role: Role!
+  active: Boolean!
+}

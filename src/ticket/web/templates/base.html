@@ -61,6 +61,7 @@
         {% macro nav(href, icon, text, active) %}<li class="nav-item"><a class="nav-link text-nowrap{% if active %} active{% endif %}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}><i class="ti ti-{{ icon }} icon me-1" aria-hidden="true"></i>{{ text }}</a></li>{% endmacro %}
         <ul class="navbar-nav flex-row flex-wrap gap-1">
           {{ nav("/", "ticket", _("Tickets"), path == "/" or path.startswith("/tickets")) }}
+          {{ nav("/tokens", "key", _("API tokens"), path == "/tokens") }}
           {% if user.role == "admin" %}
           <li class="nav-item dropdown">
             <button type="button" class="nav-link dropdown-toggle{% if path.startswith('/admin') %} active{% endif %}" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-settings icon me-1" aria-hidden="true"></i>{{ _("Admin") }}</button>

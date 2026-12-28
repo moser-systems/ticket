@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from authlib.integrations.starlette_client import OAuth
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -19,10 +20,11 @@ from ticket.domain import (
     PermissionDenied,
     ValidationFailed,
 )
+from ticket.graphql_api import build_router
 from ticket.i18n import N_, LocaleMiddleware, translate
 from ticket.services.mail import SmtpSender, run_loop
 from ticket.web.deps import LoginRequired, is_htmx, templates
-from ticket.web.routes import admin, auth, tickets
+from ticket.web.routes import admin, auth, tickets, tokens
 
 STATUS_CODES: dict[type[DomainError], int] = {
     NotFound: 404,
@@ -112,6 +114,8 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> Response:
+        if request.url.path == "/graphql":
+            return await http_exception_handler(request, exc)
         return _error_page(request, exc.status_code, [str(exc.detail)], exc.headers)
 
     @app.exception_handler(RequestValidationError)
@@ -131,4 +135,6 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(tickets.router)
     app.include_router(admin.router)
+    app.include_router(tokens.router)
+    app.include_router(build_router(), prefix="/graphql")
     return app

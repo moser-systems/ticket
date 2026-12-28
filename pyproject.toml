@@ -63,3 +63,8 @@ asyncio_default_fixture_loop_scope = "function"
 [[tool.mypy.overrides]]
 module = ["authlib.*"]
 ignore_missing_imports = true
+
+# strawberry's decorators lose their types when given a description
+[[tool.mypy.overrides]]
+module = ["ticket.graphql_api"]
+disallow_untyped_decorators = false

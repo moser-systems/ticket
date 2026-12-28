@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ticket VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 16:21+0100\n"
+"POT-Creation-Date: 2026-12-28 16:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,6 +30,13 @@ msgid "%Y-%m-%d %H:%M"
 msgstr ""
 
 msgid "A color that is rarely used so far is preselected."
+msgstr ""
+
+msgid "API tokens"
+msgstr ""
+
+#, python-format
+msgid "API tokens of %(name)s"
 msgstr ""
 
 msgid "Actions"
@@ -102,10 +109,16 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
+msgid "Copy the token now. It is not shown again."
+msgstr ""
+
 msgid "Create a ticket or change the filters."
 msgstr ""
 
 msgid "Create ticket"
+msgstr ""
+
+msgid "Create token"
 msgstr ""
 
 msgid "Cyan"
@@ -163,6 +176,9 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
+msgid "Done"
+msgstr ""
+
 msgid "Edit"
 msgstr ""
 
@@ -186,6 +202,9 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
+msgid "Expires"
+msgstr ""
+
 msgid "Green"
 msgstr ""
 
@@ -202,6 +221,9 @@ msgid "Indigo"
 msgstr ""
 
 msgid "Language"
+msgstr ""
+
+msgid "Last used"
 msgstr ""
 
 msgid "Light"
@@ -246,6 +268,9 @@ msgstr ""
 msgid "New ticket"
 msgstr ""
 
+msgid "New token"
+msgstr ""
+
 msgid "Next page"
 msgstr ""
 
@@ -259,6 +284,9 @@ msgid "No tags yet"
 msgstr ""
 
 msgid "No tickets found"
+msgstr ""
+
+msgid "No tokens yet"
 msgstr ""
 
 msgid "Nobody"
@@ -302,6 +330,10 @@ msgstr ""
 msgid "Priority"
 msgstr ""
 
+#, python-format
+msgid "Programs using the token “%(name)s” lose access at once."
+msgstr ""
+
 msgid "Purple"
 msgstr ""
 
@@ -343,6 +375,16 @@ msgid "Reported by %(name)s on %(time)s"
 msgstr ""
 
 msgid "Retry"
+msgstr ""
+
+msgid "Revoke"
+msgstr ""
+
+#, python-format
+msgid "Revoke %(name)s"
+msgstr ""
+
+msgid "Revoke token"
 msgstr ""
 
 msgid "Role"
@@ -421,6 +463,17 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
+msgid "Token"
+msgstr ""
+
+msgid "Token created"
+msgstr ""
+
+msgid ""
+"Tokens give scripts and AI agents access to GraphQL and MCP with your "
+"permissions."
+msgstr ""
+
 msgid "Updated"
 msgstr ""
 
@@ -428,6 +481,9 @@ msgid "Urgent"
 msgstr ""
 
 msgid "Users"
+msgstr ""
+
+msgid "Valid for days"
 msgstr ""
 
 msgid "Waiting for response"
@@ -452,6 +508,10 @@ msgid "a title or name must not be empty"
 msgstr ""
 
 #, python-format
+msgid "a token is valid for 1 to %(max)s days"
+msgstr ""
+
+#, python-format
 msgid "at most %(max)s characters allowed"
 msgstr ""
 
@@ -459,6 +519,9 @@ msgid "category not found"
 msgstr ""
 
 msgid "deactivated"
+msgstr ""
+
+msgid "expired"
 msgstr ""
 
 msgid "invalid date or time"
@@ -469,6 +532,9 @@ msgid "invalid input: %(fields)s"
 msgstr ""
 
 msgid "missing HX-Request header"
+msgstr ""
+
+msgid "never"
 msgstr ""
 
 msgid "only admins may do this"
@@ -515,6 +581,9 @@ msgid "this person does not exist or is deactivated"
 msgstr ""
 
 msgid "ticket not found"
+msgstr ""
+
+msgid "token not found"
 msgstr ""
 
 msgid "unknown color"

@@ -33,6 +33,13 @@ msgstr "%d.%m.%Y %H:%M"
 msgid "A color that is rarely used so far is preselected."
 msgstr "Eine bisher selten verwendete Farbe ist vorausgewählt."
 
+msgid "API tokens"
+msgstr "API-Tokens"
+
+#, python-format
+msgid "API tokens of %(name)s"
+msgstr "API-Tokens von %(name)s"
+
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -103,11 +110,17 @@ msgstr "Farbe"
 msgid "Comment"
 msgstr "Kommentar"
 
+msgid "Copy the token now. It is not shown again."
+msgstr "Kopieren Sie das Token jetzt. Es wird nicht noch einmal angezeigt."
+
 msgid "Create a ticket or change the filters."
 msgstr "Erstellen Sie ein Ticket oder ändern Sie die Filter."
 
 msgid "Create ticket"
 msgstr "Ticket erstellen"
+
+msgid "Create token"
+msgstr "Token erstellen"
 
 msgid "Cyan"
 msgstr "Türkis"
@@ -164,6 +177,9 @@ msgstr "Beschreibung geändert"
 msgid "Details"
 msgstr "Details"
 
+msgid "Done"
+msgstr "Fertig"
+
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -187,6 +203,9 @@ msgstr "E-Mail an %(name)s fehlgeschlagen"
 msgid "Error"
 msgstr "Fehler"
 
+msgid "Expires"
+msgstr "Läuft ab"
+
 msgid "Green"
 msgstr "Grün"
 
@@ -204,6 +223,9 @@ msgstr "Indigo"
 
 msgid "Language"
 msgstr "Sprache"
+
+msgid "Last used"
+msgstr "Zuletzt verwendet"
 
 msgid "Light"
 msgstr "Hell"
@@ -247,6 +269,9 @@ msgstr "Neue Kategorie"
 msgid "New ticket"
 msgstr "Neues Ticket"
 
+msgid "New token"
+msgstr "Neues Token"
+
 msgid "Next page"
 msgstr "Nächste Seite"
 
@@ -261,6 +286,9 @@ msgstr "Noch keine Tags"
 
 msgid "No tickets found"
 msgstr "Keine Tickets gefunden"
+
+msgid "No tokens yet"
+msgstr "Noch keine Tokens"
 
 msgid "Nobody"
 msgstr "Niemand"
@@ -305,6 +333,10 @@ msgstr "Vorherige Seite"
 msgid "Priority"
 msgstr "Priorität"
 
+#, python-format
+msgid "Programs using the token “%(name)s” lose access at once."
+msgstr "Programme mit dem Token «%(name)s» verlieren sofort den Zugriff."
+
 msgid "Purple"
 msgstr "Violett"
 
@@ -347,6 +379,16 @@ msgstr "Erfasst von %(name)s am %(time)s"
 
 msgid "Retry"
 msgstr "Erneut senden"
+
+msgid "Revoke"
+msgstr "Widerrufen"
+
+#, python-format
+msgid "Revoke %(name)s"
+msgstr "%(name)s widerrufen"
+
+msgid "Revoke token"
+msgstr "Token widerrufen"
 
 msgid "Role"
 msgstr "Rolle"
@@ -426,6 +468,19 @@ msgstr "Zeitzone: %(tz)s"
 msgid "Title"
 msgstr "Titel"
 
+msgid "Token"
+msgstr "Token"
+
+msgid "Token created"
+msgstr "Token erstellt"
+
+msgid ""
+"Tokens give scripts and AI agents access to GraphQL and MCP with your "
+"permissions."
+msgstr ""
+"Mit Tokens greifen Skripte und KI-Agenten über GraphQL und MCP mit Ihren "
+"Rechten zu."
+
 msgid "Updated"
 msgstr "Aktualisiert"
 
@@ -434,6 +489,9 @@ msgstr "Dringend"
 
 msgid "Users"
 msgstr "Benutzer"
+
+msgid "Valid for days"
+msgstr "Gültig für Tage"
 
 msgid "Waiting for response"
 msgstr "Wartet auf Antwort"
@@ -457,6 +515,10 @@ msgid "a title or name must not be empty"
 msgstr "Titel oder Name darf nicht leer sein"
 
 #, python-format
+msgid "a token is valid for 1 to %(max)s days"
+msgstr "ein Token ist 1 bis %(max)s Tage gültig"
+
+#, python-format
 msgid "at most %(max)s characters allowed"
 msgstr "höchstens %(max)s Zeichen erlaubt"
 
@@ -465,6 +527,9 @@ msgstr "Kategorie nicht gefunden"
 
 msgid "deactivated"
 msgstr "deaktiviert"
+
+msgid "expired"
+msgstr "abgelaufen"
 
 msgid "invalid date or time"
 msgstr "ungültiges Datum oder ungültige Zeit"
@@ -475,6 +540,9 @@ msgstr "ungültige Eingabe: %(fields)s"
 
 msgid "missing HX-Request header"
 msgstr "HX-Request-Header fehlt"
+
+msgid "never"
+msgstr "nie"
 
 msgid "only admins may do this"
 msgstr "nur Admins dürfen das"
@@ -521,6 +589,9 @@ msgstr "diese Person existiert nicht oder ist deaktiviert"
 
 msgid "ticket not found"
 msgstr "Ticket nicht gefunden"
+
+msgid "token not found"
+msgstr "Token nicht gefunden"
 
 msgid "unknown color"
 msgstr "unbekannte Farbe"

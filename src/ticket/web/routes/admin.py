@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Form, Request, Response
 
 from ticket.i18n import gettext, ngettext
 from ticket.services import catalog
-from ticket.services.auth import list_users, set_active
+from ticket.services.auth import get_user, list_tokens, list_users, set_active
 from ticket.web.deps import Db, WebAdmin, confirm, redirect, require_htmx, templates
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(require_htmx)])
@@ -137,3 +137,10 @@ def save_user(db: Db, user: WebAdmin, user_id: int, active: Annotated[bool, Form
     set_active(db, user, user_id, active)
     db.commit()
     return redirect("/admin/users")
+
+
+@router.get("/users/{user_id}/tokens")
+def user_tokens(request: Request, db: Db, user: WebAdmin, user_id: int) -> Response:
+    owner = get_user(db, user_id)
+    ctx = {"user": user, "owner": owner, "tokens": list_tokens(db, owner)}
+    return templates.TemplateResponse(request, "tokens.html", ctx)

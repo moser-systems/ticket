@@ -1,0 +1,12 @@
+{% extends "partials/modal.html" %}
+{% block form_attrs %}hx-post="/tokens" hx-target="#modal-dialog" hx-swap="outerHTML"{% endblock %}
+{% block title %}{{ _("New token") }}{% endblock %}
+{% block body %}
+<div class="mb-3">
+  <label class="form-label required" for="token-name">{{ _("Name") }}</label>
+  <input class="form-control" id="token-name" name="name" maxlength="100" required autofocus>
+</div>
+<label class="form-label required" for="token-days">{{ _("Valid for days") }}</label>
+<input type="number" class="form-control" id="token-days" name="days" min="1" max="365" value="90" required>
+{% endblock %}
+{% block submit %}<button class="btn btn-primary" type="submit">{{ _("Create token") }}</button>{% endblock %}

@@ -16,8 +16,9 @@ from ticket import i18n
 from ticket.db.models import TicketEvent, User
 from ticket.domain import Color, Priority, Status
 from ticket.history import describe, local_time
-from ticket.services.auth import require_admin
+from ticket.services.auth import require_admin, user_for_token
 from ticket.services.reminders import failed_reminders
+from ticket.timeutil import utcnow
 
 SESSION_SECONDS = 12 * 3600
 
@@ -40,7 +41,7 @@ templates.env.globals.update(
     LANG_COOKIE=i18n.COOKIE,
     app_version=version("ticket"),
 )
-templates.env.globals.update(Status=Status, Priority=Priority, Color=Color)
+templates.env.globals.update(Status=Status, Priority=Priority, Color=Color, utcnow=utcnow)
 
 # raw HTML stays text; unsafe link schemes are refused by markdown-it itself
 _markdown = (
@@ -118,6 +119,18 @@ def web_admin(user: WebUser) -> User:
 
 
 WebAdmin = Annotated[User, Depends(web_admin)]
+
+
+def api_user(request: Request) -> int:
+    """Id of the bearer token's user. No cookies, hence no CSRF surface."""
+    scheme, _, raw = request.headers.get("authorization", "").partition(" ")
+    with request.app.state.session_factory.begin() as s:  # commits last_used_at
+        user = user_for_token(s, raw.strip()) if scheme.lower() == "bearer" else None
+        if user is None:
+            raise HTTPException(
+                401, "valid bearer token required", headers={"WWW-Authenticate": "Bearer"}
+            )
+        return user.id
 
 
 def is_htmx(request: Request) -> bool:
