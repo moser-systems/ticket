@@ -96,6 +96,11 @@ class ConflictError(DomainError): ...
 class ValidationFailed(DomainError): ...
 
 
+def parse_id(value: str) -> int | None:
+    """A number typed by a user or taken from a link; None if it cannot be an id."""
+    return int(value) if value.isdecimal() and len(value) < 10 else None
+
+
 def clean_line(value: str, limit: int) -> str:
     """One-line text: whitespace runs, including line breaks, become single spaces."""
     value = " ".join(value.split())

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from starlette.datastructures import FormData
 
 from ticket.db.models import User
-from ticket.domain import Msg, Priority, Status, ValidationFailed
+from ticket.domain import Msg, Priority, Status, ValidationFailed, parse_id
 from ticket.services import outbox, reminders, watchers
 from ticket.services import tickets as svc
 from ticket.services.auth import list_users
@@ -26,9 +26,10 @@ RawForm = Annotated[FormData, Depends(_form)]
 
 
 def _optional_id(value: str) -> int | None:
-    if value and not value.isdecimal():
-        raise ValidationFailed(Msg("unknown value: %(value)s", value=value))
-    return int(value) if value else None
+    number = parse_id(value)
+    if value and number is None:
+        raise ValidationFailed(Msg("unknown value: %(value)s", value=value[:20]))
+    return number
 
 
 def _patch(form: FormData) -> svc.TicketPatch:
@@ -68,11 +69,11 @@ def index(
         query=q,
         statuses=statuses.get(status),
         priority=Priority(priority) if priority in Priority else None,
-        category_id=int(category) if category.isdecimal() else None,
+        category_id=parse_id(category),
         tag=tag or None,
         assignee_id=user.id if scope == "mine" else None,
     )
-    pager = Page(max(int(page), 1) if page.isdecimal() else 1, 0)
+    pager = Page(parse_id(page) or 1, 0)
     tickets, total = svc.list_tickets(db, flt, PER_PAGE, pager.offset)
     pager = Page(pager.page, total)
     if pager.page > pager.pages:

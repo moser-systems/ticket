@@ -113,7 +113,8 @@ def tag_usage(s: Session, tag_id: int) -> int:
 def get_or_create_tags(s: Session, names: Iterable[str]) -> list[Tag]:
     """Tags by name, ignoring case; missing ones are created."""
     tags: dict[int, Tag] = {}
-    for name in sorted(clean_line(n, NAME_MAX) for n in names):
+    # same order in every session, whatever the case, or two of them could deadlock
+    for name in sorted((clean_line(n, NAME_MAX) for n in names), key=str.casefold):
         query = select(Tag).where(Tag.name == name)
         tag = s.scalars(query).one_or_none()
         if tag is None:

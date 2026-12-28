@@ -1,6 +1,8 @@
 import time
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from authlib.integrations.starlette_client import OAuth
 from conftest import HX
 from sqlalchemy import select
 
@@ -67,18 +69,68 @@ def test_deactivation_drops_unsent_emails_and_hides_user(db, admin, ben):
 
 def test_anonymous_is_sent_to_login(client):
     r = client.get("/", follow_redirects=False)
-    assert (r.status_code, r.headers["location"]) == (303, "/login")
-    r = client.get("/", headers=HX, follow_redirects=False)
-    assert (r.status_code, r.headers["hx-redirect"]) == (401, "/login")
+    assert r.status_code == 303 and r.headers["location"].startswith("/login")
 
 
-def test_login_returns_to_requested_page(client, login, ben):
-    client.get("/?x=1", follow_redirects=False)
-    assert login(ben).headers["location"] == "/?x=1"
-    assert login(ben).headers["location"] == "/"
+def test_ended_session_keeps_the_page_and_its_unsent_text(client):
+    r = client.post("/tickets/1/comments", data={"body": "long text"}, headers=HX)
+    assert r.status_code == 401 and "hx-redirect" not in r.headers
+    assert r.headers["hx-retarget"] == "#flash"
+    assert 'href="/login" target="_blank"' in r.text
 
 
-@pytest.mark.parametrize("target", [None, "", "//evil.example/x", "/\\evil.example", "https://e.x"])
+@pytest.fixture
+def oidc(app, ben, monkeypatch):
+    """The real Authlib client with its state check; only the token request is replaced."""
+    oauth = OAuth()
+    oauth.register(
+        "oidc", client_id="x", authorize_url="https://idp.example/authorize", client_kwargs={}
+    )
+
+    async def token(**kw):
+        return {"userinfo": {"oid": ben.subject, "email": ben.email, "name": ben.name}}
+
+    monkeypatch.setattr(oauth.oidc, "fetch_access_token", token)
+    app.state.oauth = oauth
+
+
+def start_login(client, path):
+    """Opens a page while signed out; returns the state the identity provider sends back."""
+    r = client.get(
+        client.get(path, follow_redirects=False).headers["location"], follow_redirects=False
+    )
+    return parse_qs(urlsplit(r.headers["location"]).query)["state"][0]
+
+
+def finish_login(client, state):
+    params = {"state": state, "code": "c"}
+    return client.get("/auth/callback", params=params, follow_redirects=False)
+
+
+def test_every_tab_returns_to_its_own_page(client, oidc):
+    first, second = start_login(client, "/tickets/1"), start_login(client, "/?q=a&status=all")
+    assert finish_login(client, first).headers["location"] == "/tickets/1"
+    assert finish_login(client, second).headers["location"] == "/?q=a&status=all"
+
+
+def test_forgotten_login_of_a_signed_in_user_still_leads_to_the_page(client, oidc):
+    state = start_login(client, "/tickets/1")
+    client.cookies.clear()  # as when tabs start at the same moment and overwrite the cookie
+    assert finish_login(client, state).status_code == 400
+    assert finish_login(client, start_login(client, "/")).status_code == 303
+    assert finish_login(client, state).headers["location"] == "/tickets/1"
+
+
+@pytest.mark.parametrize("path", ["//evil.example", "/\\evil.example", "/" + "x" * 300])
+def test_login_ignores_foreign_and_overlong_targets(client, oidc, path):
+    r = client.get("/login", params={"next": path}, follow_redirects=False)
+    state = parse_qs(urlsplit(r.headers["location"]).query)["state"][0]
+    assert finish_login(client, state).headers["location"] == "/"
+
+
+@pytest.mark.parametrize(
+    "target", [None, "", "//evil.example/x", "/\\evil.example", "https://e.x", "/\t/evil.example"]
+)
 def test_login_never_leaves_the_site(target):
     assert safe_next(target) == "/"
 
@@ -99,7 +151,7 @@ def test_session_expires_12h_after_login_even_when_used(client, login, ben, monk
     monkeypatch.setattr("ticket.web.deps.time.time", lambda: start + 11 * 3600)
     assert client.get("/", follow_redirects=False).status_code == 200
     monkeypatch.setattr("ticket.web.deps.time.time", lambda: start + 12 * 3600 + 2)
-    assert client.get("/", follow_redirects=False).headers["location"] == "/login"
+    assert client.get("/", follow_redirects=False).headers["location"].startswith("/login")
 
 
 def test_deactivated_user_is_logged_out(client, login, ben, db):

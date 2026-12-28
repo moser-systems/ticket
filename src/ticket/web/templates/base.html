@@ -129,7 +129,8 @@
     <div class="page-body">
       <main class="container-xl">
         {% if user %}{% include "partials/failed_notice.html" %}{% endif %}
-        <div id="flash" aria-live="polite"></div>
+        {# sticky: the form that failed may be far down the page #}
+        <div id="flash" class="sticky-top" aria-live="polite"></div>
         {% block content %}{% endblock %}
       </main>
     </div>

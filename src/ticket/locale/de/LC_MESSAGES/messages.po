@@ -419,6 +419,11 @@ msgstr ""
 msgid "Signed out"
 msgstr "Abgemeldet"
 
+msgid "Something went wrong. Reload the page to see what was saved."
+msgstr ""
+"Etwas ist schiefgelaufen. Laden Sie die Seite neu, um den gespeicherten "
+"Stand zu sehen."
+
 msgid "Status"
 msgstr "Status"
 
@@ -510,6 +515,11 @@ msgstr "Gelb"
 
 msgid "You are signed out"
 msgstr "Sie sind abgemeldet"
+
+msgid "Your session has ended. Sign in in a new tab, then try again here."
+msgstr ""
+"Ihre Sitzung ist abgelaufen. Melden Sie sich in einem neuen Tab an und "
+"versuchen Sie es dann hier noch einmal."
 
 msgid "a title or name must not be empty"
 msgstr "Titel oder Name darf nicht leer sein"

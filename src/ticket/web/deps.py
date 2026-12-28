@@ -104,7 +104,8 @@ def web_user(request: Request, db: Db) -> User:
     fresh = time.time() - request.session.get("login_at", 0) < SESSION_SECONDS
     user = db.get(User, request.session.get("user_id", 0)) if fresh else None
     if user is None or not user.active:
-        request.session.clear()
+        # not clear(): other tabs may be in the middle of signing in
+        request.session.pop("user_id", None)
         raise LoginRequired
     request.state.failed_reminders = failed_reminders(db, user)  # notice in base.html
     return user
@@ -145,6 +146,12 @@ def require_htmx(request: Request) -> None:
 
 def safe_next(target: str | None) -> str:
     """Page to show after login; anything but a path on this site becomes the start page."""
-    if target and target.startswith("/") and not target.startswith(("//", "/\\")):
+    if (
+        target
+        and target.startswith("/")
+        and not target.startswith(("//", "/\\"))
+        and target.isprintable()  # browsers drop tabs and line breaks: "/<tab>/evil.example"
+        and len(target) <= 200  # part of the state in the session cookie, at most 4 KB in all
+    ):
         return target
     return "/"

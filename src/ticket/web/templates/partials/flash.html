@@ -1,5 +1,5 @@
 <div class="flash-messages">{# HX-Reselect target for error responses (app.py) #}
 {% for m in messages %}
-<div class="alert alert-{{ level }}" role="alert">{{ m }}</div>
+<div class="alert alert-{{ level }}" role="alert">{{ m }}{% if sign_in %} <a class="alert-link" href="/login" target="_blank">{{ _("Sign in") }}</a>{% endif %}</div>
 {% endfor %}
 </div>

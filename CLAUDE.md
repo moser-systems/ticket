@@ -39,6 +39,7 @@ uv run python -m ticket.graphql_api > docs/schema.graphql            # after Gra
 - Attribute inheritance is explicit: `hx-target:inherited`.
 - 204 responses are not swapped. Return 200 with an empty body to remove an element.
 - Error responses are swapped too; `app.py` retargets them to the flash area.
+- An htmx request with an ended session gets a message, never a redirect: typed text must survive.
 - Ticket page updates answer with out-of-band swaps for header, sidebar and history, so a comment
   draft survives.
 - Frontend assets are pinned jsDelivr URLs in `base.html`, updated by Renovate.

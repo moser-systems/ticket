@@ -118,26 +118,28 @@ def test_rename_and_delete_tag(db, admin):
     assert [x.name for x in get_ticket(db, t.id).tags] == ["z"]
 
 
-def test_same_new_tag_from_two_sessions(factory):
+# the second pair used to deadlock: both must take the names in the same order
+@pytest.mark.parametrize("names", [(["printer"], ["printer"]), (["B", "a"], ["A", "b"])])
+def test_same_new_tags_from_two_sessions(factory, names):
     barrier = threading.Barrier(2)
     results: list[object] = []
 
-    def work() -> None:
+    def work(wanted: list[str]) -> None:
         try:
             with factory() as s:
                 s.scalars(select(Tag)).all()  # both see the tag missing
                 barrier.wait(timeout=5)
-                [tag] = get_or_create_tags(s, ["printer"])
+                ids = frozenset(t.id for t in get_or_create_tags(s, wanted))
                 s.commit()
-                results.append(tag.id)
+                results.append(ids)
         except Exception as e:
             results.append(e)
 
-    threads = [threading.Thread(target=work) for _ in range(2)]
+    threads = [threading.Thread(target=work, args=(n,)) for n in names]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
     assert len(results) == 2 and len(set(results)) == 1, results
     with factory() as s:
-        assert s.scalar(select(func.count()).select_from(Tag)) == 1
+        assert s.scalar(select(func.count()).select_from(Tag)) == len(names[0])

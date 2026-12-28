@@ -17,6 +17,7 @@ from ticket.domain import (
     ValidationFailed,
     clean_line,
     clean_text,
+    parse_id,
 )
 from ticket.services.auth import get_active_user
 from ticket.services.catalog import get_or_create_tags
@@ -63,9 +64,8 @@ def list_tickets(
             Ticket.title.icontains(text, autoescape=True),
             Ticket.description.icontains(text, autoescape=True),
         ]
-        number = text.removeprefix("#")
-        if number.isdecimal():
-            found.append(Ticket.id == int(number))
+        if number := parse_id(text.removeprefix("#")):
+            found.append(Ticket.id == number)
         where.append(or_(*found))
     if flt.priority is not None:
         where.append(Ticket.priority == flt.priority)

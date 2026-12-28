@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 
 import pytest
 from conftest import HX
+from fastapi.testclient import TestClient
 
 from ticket.domain import Priority, Status
 from ticket.services.auth import list_users
@@ -257,11 +258,6 @@ def test_user_admin(admin_web, db, admin, anna):
     assert anna.active
 
 
-def test_deep_link_survives_login(client, login, ben, ticket):
-    client.get(f"/tickets/{ticket.id}", follow_redirects=False)
-    assert login(ben).headers["location"] == f"/tickets/{ticket.id}"
-
-
 def test_unused_tag_can_be_listed(admin_web, db):
     get_or_create_tags(db, ["lonely"])
     db.commit()
@@ -296,3 +292,34 @@ def test_failed_reminder_notice_and_retry(web, db, run, sender, ben, ticket):
     r = web.post(f"/emails/{row.id}/retry", headers=HX)
     assert r.status_code == 200 and "could not be sent" not in r.text
     assert "could not be sent" not in web.get("/").text
+
+
+@pytest.fixture
+def broken_web(app, web):
+    """Shows error pages instead of raising the exception in the test."""
+    c = TestClient(app, raise_server_exceptions=False)
+    c.cookies = web.cookies
+    return c
+
+
+def test_unexpected_error_is_shown_in_the_users_language(broken_web, monkeypatch, ticket):
+    def boom(*a, **kw):
+        raise RuntimeError("secret detail")
+
+    monkeypatch.setattr("ticket.web.routes.tickets.svc.update_ticket", boom)
+    headers = HX | {"Accept-Language": "de"}
+    broken_web.cookies.delete("ticket-lang")
+    r = broken_web.post(f"/tickets/{ticket.id}", data={"status": "closed"}, headers=headers)
+    assert r.status_code == 500 and r.headers["hx-retarget"] == "#flash"
+    assert "schiefgelaufen" in r.text and "secret" not in r.text
+
+
+@pytest.mark.parametrize("path", ["/?page=9{0}", "/?q=9{0}", "/?category=9{0}", "/tickets/9{0}"])
+def test_absurdly_long_numbers_are_no_server_error(broken_web, path):
+    assert broken_web.get(path.format("9" * 5000)).status_code < 500
+    assert broken_web.get(path.format("9" * 30)).status_code < 500
+
+
+def test_absurdly_long_id_in_a_form_is_rejected(broken_web, ticket):
+    r = broken_web.post(f"/tickets/{ticket.id}", data={"assignee_id": "9" * 5000}, headers=HX)
+    assert r.status_code == 422

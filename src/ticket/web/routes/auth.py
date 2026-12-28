@@ -1,3 +1,4 @@
+import secrets
 import time
 from typing import Annotated, Any
 
@@ -31,24 +32,29 @@ def _set_language(request: Request, response: Response, locale: str) -> None:
 
 
 @router.get("/login")
-async def login(request: Request) -> Response:
+async def login(request: Request, next: str = "/") -> Response:
     redirect_uri = request.app.state.settings.base_url.rstrip("/") + "/auth/callback"
-    resp: Response = await _oidc(request).authorize_redirect(request, redirect_uri)
+    # the page to return to travels in the state, so every tab gets its own
+    state = secrets.token_urlsafe(16) + safe_next(next)
+    resp: Response = await _oidc(request).authorize_redirect(request, redirect_uri, state=state)
     return resp
 
 
 @router.get("/auth/callback")
-async def callback(request: Request, db: Db) -> Response:
+async def callback(request: Request, db: Db, state: str = "") -> Response:
+    _, slash, path = state.partition("/")
+    target = safe_next(slash + path)
     try:
         claims = (await _oidc(request).authorize_access_token(request))["userinfo"]
         user = upsert_oidc_user(db, claims, i18n.current_locale())
     except (OAuthError, JoseError, KeyError, ValidationFailed) as e:
+        if isinstance(e, OAuthError) and "user_id" in request.session:
+            # another tab signed in at the same moment and replaced the cookie
+            return RedirectResponse(target, status_code=303)
         raise HTTPException(400, "sign-in failed, please try again") from e
     if not user.active:
         raise PermissionDenied(Msg("your account is deactivated"))
     db.commit()
-    target = safe_next(request.session.get("next"))
-    request.session.clear()
     request.session.update(user_id=user.id, login_at=int(time.time()))
     response = RedirectResponse(target, status_code=303)
     _set_language(request, response, user.locale or i18n.DEFAULT_LOCALE)

@@ -1,12 +1,13 @@
 import asyncio
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
+from urllib.parse import quote
 
 from authlib.integrations.starlette_client import OAuth
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
@@ -23,7 +24,7 @@ from ticket.domain import (
     ValidationFailed,
 )
 from ticket.graphql_api import build_router
-from ticket.i18n import N_, LocaleMiddleware, translate
+from ticket.i18n import N_, LocaleMiddleware, request_locale, translate, use_locale
 from ticket.mcp_server import build_mcp
 from ticket.services.mail import SmtpSender, run_loop
 from ticket.web.deps import LoginRequired, is_htmx, templates
@@ -61,9 +62,17 @@ def _oauth(settings: Settings) -> OAuth | None:
 
 
 def _error_page(
-    request: Request, code: int, messages: Sequence[str], headers: Mapping[str, str] | None = None
+    request: Request,
+    code: int,
+    messages: Sequence[str],
+    headers: Mapping[str, str] | None = None,
+    sign_in: bool = False,
 ) -> Response:
-    ctx = {"level": "danger", "messages": [translate(m) for m in messages]}
+    ctx = {
+        "level": "danger",
+        "messages": [translate(m) for m in messages],
+        "sign_in": sign_in,
+    }
     if not is_htmx(request):
         return templates.TemplateResponse(
             request, "error.html", ctx, status_code=code, headers=headers
@@ -138,11 +147,21 @@ def create_app(settings: Settings, start_mailer: bool = True) -> FastAPI:
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, exc: LoginRequired) -> Response:
         if is_htmx(request):
-            return Response(status_code=401, headers={"HX-Redirect": "/login"})
-        if request.method == "GET":
-            query = f"?{request.url.query}" if request.url.query else ""
-            request.session["next"] = request.url.path + query
-        return RedirectResponse("/login", status_code=303)
+            # no redirect: it would throw away what the user has typed
+            ended = Msg("Your session has ended. Sign in in a new tab, then try again here.")
+            return _error_page(request, 401, [ended], sign_in=True)
+        query = f"?{request.url.query}" if request.url.query else ""
+        target = quote(request.url.path + query) if request.method == "GET" else "/"
+        return RedirectResponse(f"/login?next={target}", status_code=303)
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(request: Request, exc: Exception) -> Response:
+        # runs outside the middlewares; the server logs the exception afterwards
+        if request.url.path in ("/graphql", "/mcp"):
+            return JSONResponse({"detail": "internal error"}, status_code=500)
+        with use_locale(request_locale(request.headers)):
+            failed = Msg("Something went wrong. Reload the page to see what was saved.")
+            return _error_page(request, 500, [failed])
 
     app.include_router(auth.router)
     app.include_router(tickets.router)
