@@ -106,7 +106,7 @@ def render(rows: list[OutboxEmail], settings: Settings) -> EmailMessage:
     """One email in the recipient's language from outbox rows of one person and ticket."""
     user, ticket, reminder = rows[0].user, rows[0].ticket, rows[0].reminder
     tz = settings.timezone
-    with i18n.use_locale(user.locale or i18n.DEFAULT_LOCALE):
+    with i18n.use_locale(user.locale or user.browser_locale or i18n.DEFAULT_LOCALE):
         subject = f"[#{ticket.id}] {ticket.title}"
         parts = [f"#{ticket.id} {ticket.title}"]
         if reminder is not None:

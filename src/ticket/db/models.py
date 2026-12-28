@@ -49,7 +49,8 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(255))
     role: Mapped[Role] = mapped_column(_CODE, default=Role.member)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
-    locale: Mapped[str | None] = mapped_column(String(20))
+    locale: Mapped[str | None] = mapped_column(String(20))  # chosen; None follows the browser
+    browser_locale: Mapped[str | None] = mapped_column(String(20))  # at last login, for emails
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

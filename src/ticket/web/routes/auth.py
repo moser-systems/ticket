@@ -24,7 +24,11 @@ def _oidc(request: Request) -> Any:
     return request.app.state.oauth.oidc
 
 
-def _set_language(request: Request, response: Response, locale: str) -> None:
+def _set_language(request: Request, response: Response, locale: str | None) -> None:
+    """None follows the browser."""
+    if locale is None:
+        response.delete_cookie(i18n.COOKIE)
+        return
     secure = request.app.state.settings.base_url.startswith("https")
     response.set_cookie(
         i18n.COOKIE, locale, max_age=31536000, samesite="lax", httponly=True, secure=secure
@@ -46,7 +50,8 @@ async def callback(request: Request, db: Db, state: str = "") -> Response:
     target = safe_next(slash + path)
     try:
         claims = (await _oidc(request).authorize_access_token(request))["userinfo"]
-        user = upsert_oidc_user(db, claims, i18n.current_locale())
+        browser_locale = i18n.negotiate(request.headers.get("accept-language", ""))
+        user = upsert_oidc_user(db, claims, browser_locale)
     except (OAuthError, JoseError, KeyError, ValidationFailed) as e:
         if isinstance(e, OAuthError) and "user_id" in request.session:
             # another tab signed in at the same moment and replaced the cookie
@@ -57,7 +62,7 @@ async def callback(request: Request, db: Db, state: str = "") -> Response:
     db.commit()
     request.session.update(user_id=user.id, login_at=int(time.time()))
     response = RedirectResponse(target, status_code=303)
-    _set_language(request, response, user.locale or i18n.DEFAULT_LOCALE)
+    _set_language(request, response, user.locale)
     return response
 
 
@@ -77,14 +82,12 @@ def signed_out(request: Request) -> Response:
 def language(request: Request, db: Db, locale: Annotated[str, Form()]) -> Response:
     if locale != "auto" and locale not in i18n.available_locales():
         raise ValidationFailed(Msg("unknown language"))
+    choice = None if locale == "auto" else locale
     if user := db.get(User, request.session.get("user_id", 0)):
-        user.locale = None if locale == "auto" else locale
+        user.locale = choice
         db.commit()
     response = Response(headers={"HX-Refresh": "true"})
-    if locale == "auto":
-        response.delete_cookie(i18n.COOKIE)
-    else:
-        _set_language(request, response, locale)
+    _set_language(request, response, choice)
     return response
 
 

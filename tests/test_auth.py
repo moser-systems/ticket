@@ -39,9 +39,10 @@ def test_admin_role_follows_claim(db):
     assert upsert_oidc_user(db, CLAIMS, "en").role == Role.member
 
 
-def test_saved_locale_wins_over_detected(db):
+def test_browser_language_is_updated_and_is_not_a_choice(db):
     upsert_oidc_user(db, CLAIMS, "de")
-    assert upsert_oidc_user(db, CLAIMS, "en").locale == "de"
+    user = upsert_oidc_user(db, CLAIMS, "en")
+    assert (user.locale, user.browser_locale) == (None, "en")
 
 
 def test_admin_cannot_deactivate_self(db, admin):
@@ -201,6 +202,18 @@ def test_language_choice_is_saved_and_restored(client, login, ben, db):
     client.cookies.clear()
     login(ben)
     assert 'lang="de"' in client.get("/").text
+
+
+def test_language_follows_the_browser_without_a_choice(client, login, make_user, db):
+    greta = make_user("Greta", locale=None)
+    client.cookies.set("ticket-lang", "en")  # left over, not saved in the profile
+    client.headers["Accept-Language"] = "de-CH,de;q=0.9,en;q=0.8"
+    login(greta)
+    assert 'lang="de"' in client.get("/").text
+    db.refresh(greta)
+    assert greta.browser_locale == "de"
+    for other in ("en-US", "fr"):
+        assert 'lang="en"' in client.get("/", headers={"Accept-Language": other}).text
 
 
 def test_automatic_language_forgets_choice(client, login, ben, db):

@@ -41,7 +41,7 @@ Timestamps are naive UTC in the database. Input and display use the `TIMEZONE` s
 
 | Table | Columns |
 |---|---|
-| `users` | `subject` (unique), `email`, `name`, `role` (member/admin), `active`, `locale`, `created_at` |
+| `users` | `subject` (unique), `email`, `name`, `role` (member/admin), `active`, `locale?`, `browser_locale?`, `created_at` |
 | `api_tokens` | `user_id`, `name`, `token_hash` (sha256, unique), `expires_at`, `last_used_at`, `created_at` |
 | `categories` | `name` (unique), `color` |
 | `tags` | `name` (unique) |
@@ -146,7 +146,7 @@ History                                             Category  [Hardware v]
 - On the ticket page each sidebar field saves itself on change, so two people editing different fields do not overwrite each other. The timeline refreshes with it.
 - Other pages: tokens; admin categories, tags and users.
 - Light and dark mode on every page. The navbar switch offers light, dark and system (default, follows the OS), is remembered per browser and is applied before first paint, so nothing flashes.
-- The language switcher posts to the server, which sets the cookie and `users.locale`. The saved choice wins: login restores the cookie from the profile and stores the detected locale only when none is saved.
+- The language switcher posts to the server, which sets the cookie and `users.locale`. The saved choice wins: login restores the cookie from the profile. Without a choice the UI follows the browser on every request, with English as the fallback; login stores the detected language in `users.browser_locale`, which emails use.
 
 **GraphQL** (`/graphql`)
 - Queries: `me`, `ticket`, `tickets(filter, limit<=100, offset)`, `users`, `categories`, `tags`. Only `ticket` returns history, watchers and reminders; the list does not.

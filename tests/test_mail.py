@@ -101,8 +101,10 @@ def test_deactivated_watcher_gets_nothing(db, run, ben, anna, admin, watched):
     assert run(minutes=3) == []
 
 
-def test_email_in_recipient_language(db, run, ben, make_user, ticket):
-    german = make_user("Greta", locale="de")
+@pytest.mark.parametrize(("chosen", "browser"), [("de", "en"), (None, "de")])
+def test_email_in_recipient_language(db, run, ben, make_user, ticket, chosen, browser):
+    german = make_user("Greta", locale=chosen)
+    german.browser_locale = browser
     add_watcher(db, ben, ticket.id, german.id)
     update_ticket(db, ben, ticket.id, {"status": Status.closed})
     [msg] = run(minutes=3)

@@ -76,10 +76,6 @@ def request_locale(headers: Headers) -> str:
     return negotiate(headers.get("accept-language", ""))
 
 
-def current_locale() -> str:
-    return _locale.get()
-
-
 def html_lang() -> str:
     return _locale.get().replace("_", "-")
 

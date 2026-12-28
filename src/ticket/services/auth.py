@@ -23,7 +23,7 @@ TOKEN_PREFIX = "tkt_"
 TOKEN_MAX_DAYS = 365
 
 
-def upsert_oidc_user(s: Session, claims: Mapping[str, Any], locale: str) -> User:
+def upsert_oidc_user(s: Session, claims: Mapping[str, Any], browser_locale: str) -> User:
     """User for verified ID token claims. Entra's `oid` never changes; other providers send only
     `sub`. The admin role is an Entra app role and follows the claim on every login."""
     subject = claims.get("oid") or claims.get("sub")
@@ -37,7 +37,7 @@ def upsert_oidc_user(s: Session, claims: Mapping[str, Any], locale: str) -> User
     user.email = email
     user.name = claims.get("name") or email
     user.role = Role.admin if "admin" in (claims.get("roles") or []) else Role.member
-    user.locale = user.locale or locale
+    user.browser_locale = browser_locale
     s.flush()
     return user
 

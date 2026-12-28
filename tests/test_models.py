@@ -30,6 +30,23 @@ def test_migrations_match_models(empty_url):
     command.check(alembic_config(empty_url))
 
 
+def test_detected_languages_are_no_longer_choices(empty_url):
+    cfg = alembic_config(empty_url)
+    command.upgrade(cfg, "0001")
+    eng = create_engine(empty_url)
+    with eng.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO users (subject, email, name, role, active, locale, created_at)"
+                " VALUES ('s', 'e', 'n', 'member', 1, 'de', NOW())"
+            )
+        )
+    command.upgrade(cfg, "head")
+    with eng.connect() as c:
+        assert c.execute(text("SELECT locale, browser_locale FROM users")).one() == (None, "de")
+    eng.dispose()
+
+
 def test_migrate_twice_is_noop(empty_url):
     run_migrations(empty_url)
     run_migrations(empty_url)
