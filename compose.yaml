@@ -19,17 +19,19 @@ services:
   # console http://localhost:8182 (kcadmin/kcadmin)
   keycloak:
     image: quay.io/keycloak/keycloak:26.8
-    command: ["start-dev", "--import-realm"]
+    command: ["start-dev", "--import-realm", "--http-port=8182"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: kcadmin
       KC_BOOTSTRAP_ADMIN_PASSWORD: kcadmin
-      # the browser uses localhost:8182, the app container keycloak:8080
-      KC_HOSTNAME: http://localhost:8182
-      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
     volumes:
       - ./docker/keycloak:/opt/keycloak/data/import:ro
     ports:
-      - "127.0.0.1:8182:8080"
+      - "127.0.0.1:8182:8182"
+    networks:
+      default:
+        # the issuer must be the same for browser and app container; browsers resolve
+        # *.localhost to this computer
+        aliases: [keycloak.localhost]
 
   # DEV ONLY mail catcher: http://localhost:8026
   mailpit:
@@ -37,3 +39,30 @@ services:
     ports:
       - "127.0.0.1:1026:1025"
       - "127.0.0.1:8026:8025"
+
+  # Full local stack: `docker compose up --build`
+  app:
+    build: .
+    # the app exits if the database is not reachable yet
+    restart: on-failure
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      mailpit:
+        condition: service_started
+    environment:
+      DATABASE_URL: mysql+pymysql://root:test@mariadb:3306/ticket
+      # DEV ONLY - never use these secrets outside local testing
+      SESSION_SECRET: dev-only-insecure-session-secret-change-me
+      BASE_URL: http://localhost:8000
+      OIDC_ISSUER: http://keycloak.localhost:8182/realms/ticket
+      OIDC_CLIENT_ID: ticket
+      OIDC_CLIENT_SECRET: dev-only-client-secret
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURITY: none
+      SMTP_FROM: ticket@example.com
+    ports:
+      - "127.0.0.1:8000:8000"

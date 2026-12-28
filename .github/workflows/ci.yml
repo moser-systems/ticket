@@ -1,8 +1,7 @@
 name: ci
+# started by docker.yml, so nothing is published unless these checks pass
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
